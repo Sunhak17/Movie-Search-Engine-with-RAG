@@ -1,0 +1,23 @@
+# Big files, images, and keys never go to GitHub
+data/
+indexes/
+.env
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Frontend (React)
+node_modules/
+web/frontend/dist/
+
+# Hugging Face local cache (if redirected into the project)
+.hf_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,0 +1,51 @@
+query_id,type,query,photo,expected
+q01,title,titanic,,Titanic (1997) and other Titanic films
+q02,title,inception,,Inception (2010)
+q03,title,the matrix,,The Matrix (1999)
+q04,title,jurassic park,,Jurassic Park (1993) and sequels
+q05,title,toy story,,Toy Story (1995) and sequels
+q06,title,avatar,,Avatar (2009)
+q07,title,the dark knight,,The Dark Knight (2008)
+q08,title,frozen,,Frozen (2013)
+q09,title,forrest gump,,Forrest Gump (1994)
+q10,title,the godfather,,The Godfather (1972) and sequels
+q11,person,tom hanks movies,,Films starring Tom Hanks
+q12,person,leonardo dicaprio,,Films starring Leonardo DiCaprio
+q13,person,meryl streep,,Films starring Meryl Streep
+q14,person,denzel washington,,Films starring Denzel Washington
+q15,person,keanu reeves,,Films starring Keanu Reeves
+q16,person,christopher nolan film,,Films directed by Christopher Nolan
+q17,person,steven spielberg film,,Films directed by Steven Spielberg
+q18,person,quentin tarantino,,Films directed by Quentin Tarantino
+q19,person,james cameron,,Films directed by James Cameron
+q20,person,hayao miyazaki animated film,,Films directed by Hayao Miyazaki
+q21,scene,man stuck on mars grows potatoes,,The Martian (2015)
+q22,scene,girl falls down a rabbit hole into a strange world,,Alice in Wonderland films
+q23,scene,ship hits an iceberg and sinks,,Titanic films
+q24,scene,toys come alive when people leave the room,,Toy Story films
+q25,scene,dinosaurs escape from a theme park,,Jurassic Park films
+q26,scene,thief steals secrets by entering people's dreams,,Inception (2010)
+q27,scene,shark attacks swimmers at a beach town,,Jaws (1975) and sequels
+q28,scene,boy learns he is a wizard and goes to a magic school,,Harry Potter films
+q29,scene,astronauts travel through a wormhole to find a new home for humanity,,Interstellar (2014)
+q30,scene,clownfish father searches the ocean for his lost son,,Finding Nemo (2003)
+q31,character,tony stark,,Iron Man films and other films with Tony Stark
+q32,character,bruce wayne,,Batman films
+q33,character,peter parker,,Spider-Man films
+q34,character,harry potter,,Harry Potter films
+q35,character,jack sparrow,,Pirates of the Caribbean films
+q36,character,james bond,,James Bond films
+q37,character,hannibal lecter,,The Silence of the Lambs and other Hannibal Lecter films
+q38,character,indiana jones,,Indiana Jones films
+q39,character,rocky balboa,,Rocky films and Creed
+q40,character,katniss everdeen,,The Hunger Games films
+q41,photo,,titanic.jpg,Titanic (1997)
+q42,photo,,iron_man.jpg,Iron Man (2008)
+q43,photo,,inception.jpg,Inception (2010)
+q44,photo,,frozen.jpg,Frozen (2013)
+q45,photo,,interstellar.jpg,Interstellar (2014)
+q46,photo,,inside_out.jpg,Inside Out (2015)
+q47,photo,,mad_max.jpg,Mad Max: Fury Road (2015)
+q48,photo,,the_martian.jpg,The Martian (2015)
+q49,photo,,zootopia.jpg,Zootopia (2016)
+q50,photo,,hunger_games.jpg,The Hunger Games (2012)
