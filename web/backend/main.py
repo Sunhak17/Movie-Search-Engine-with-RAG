@@ -1,32 +1,32 @@
+"""FastAPI app. Run from the Project folder:  python -m uvicorn web.backend.main:app --port 8000"""
 import sys
 import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-import pandas as pd
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from ranking.pipeline import SearchEngine
-from rag.answer import MODEL_NAME as RAG_MODEL
+from data_hub import IMAGE_VECTORS, ensure_data
+from rag.generation.llm import MODEL_NAME as RAG_MODEL
+from ranking.ranking_pipeline import SearchEngine
 
-from web.backend.routes import ask, image, search
+from web.backend.api.routes import chat, image_search, movies, text_search
 from web.backend.schemas import Health
-
-IMAGE_INDEX = ROOT / 'indexes' / 'image_vectors.npy'
+from web.backend.services.movie_service import load_plots
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    ensure_data()                      # download missing data/indexes from Hugging Face
     app.state.engine = SearchEngine()
-    app.state.rag = None
+    app.state.rag = None               # loaded on the first question (services/chat_service.py)
     app.state.rag_lock = threading.Lock()
-    app.state.image_index = IMAGE_INDEX
-    app.state.plots = pd.read_csv(ROOT / 'data' / 'processed' / 'movies.csv',
-                                  usecols=['movie_id', 'plot']).set_index('movie_id')['plot']
+    app.state.image_index = IMAGE_VECTORS
+    app.state.plots = load_plots()
     yield
 
 
@@ -38,9 +38,10 @@ app.add_middleware(
     allow_headers=['*'],
 )
 
-app.include_router(search.router)
-app.include_router(image.router)
-app.include_router(ask.router)
+app.include_router(text_search.router)
+app.include_router(image_search.router)
+app.include_router(chat.router)
+app.include_router(movies.router)
 
 
 @app.get('/health', response_model=Health)
@@ -48,7 +49,7 @@ def health(request: Request):
     state = request.app.state
     return Health(
         search_ready=getattr(state, 'engine', None) is not None,
-        image_search_ready=IMAGE_INDEX.exists(),
+        image_search_ready=IMAGE_VECTORS.exists(),
         rag_loaded=getattr(state, 'rag', None) is not None,
         rag_model=RAG_MODEL,
     )

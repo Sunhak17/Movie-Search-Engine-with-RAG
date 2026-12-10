@@ -7,9 +7,9 @@ from pathlib import Path
 
 import numpy as np
 
-from text_search.build_index import ROOT
+from data_hub import RAG_CACHE_PATH
 
-DEFAULT_PATH = ROOT / 'data' / 'rag_cache.sqlite'
+DEFAULT_PATH = RAG_CACHE_PATH
 SIMILARITY = 0.92
 COMPARE_TOP = 3
 

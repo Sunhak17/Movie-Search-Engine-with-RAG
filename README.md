@@ -9,39 +9,73 @@ poster URLs ─► CLIP vectors ─► photo search ─────────�
 ```
 
 ## Folders
-| Folder | What |
-|---|---|
-| `notebooks/` | Step-by-step notebooks `00`–`07` (see below) |
-| `text_search/` | Preprocessing, inverted index, TF-IDF, BM25, embeddings, hybrid search, `aliases.json` |
-| `image_search/` | Polite Wikipedia access (`polite.py`), CLIP vectors (`build_image_index.py`), photo search |
-| `ranking/` | `pipeline.py` — the one `search(query, image=None, k=10)` used by RAG and the website |
-| `rag/` | `answer.py` — RAG answers with a Hugging Face LLM |
-| `evaluation/` | Test queries, judging rules, relevance judgments, results |
-| `web/backend/` | FastAPI app (`main.py`, `routes/`, `schemas.py`) |
-| `web/frontend/` | React + TypeScript + Tailwind website |
-| `data/`, `indexes/` | Data and indexes — **not in git**, download from the team Google Drive |
+```
+Project/
+├── data/                  data (not in git, see data/README.md): raw/, processed/, metadata/, test_photos/
+├── indexes/               generated indexes (not in git): text/ (inverted index), vector/ (MiniLM), image/ (CLIP)
+├── text_search/
+│   ├── preprocessing/     cleaner.py, tokenizer.py, text_normalizer.py (stemming -> preprocess())
+│   ├── indexing/          inverted_index.py (save/load), index_builder.py
+│   ├── retrieval/         tfidf.py, bm25.py, semantic_search.py, utils.py (top_k, results table)
+│   ├── text_pipeline.py   TextSearch: aliases -> TF-IDF/BM25 -> title/cast boost
+│   └── aliases.json
+├── image_search/
+│   ├── preprocessing/     polite.py (Wikipedia access), image_loader.py, image_transform.py
+│   ├── embeddings/        clip_model.py, image_encoder.py (builds the poster index)
+│   ├── retrieval/         image_similarity.py, image_retriever.py
+│   └── image_pipeline.py  ImageSearch: photo or description -> similar posters
+├── ranking/               score_fusion.py (RRF), reranker.py (cross-encoder),
+│                          ranking_pipeline.py (SearchEngine.search(query, image=None, k=10), used everywhere)
+├── rag/
+│   ├── ingestion/         document_loader.py (movie facts), document_processor.py (chunking, context blocks)
+│   ├── embeddings/        text_embedding.py (MiniLM)
+│   ├── vectorstore/       vector_db.py (in-memory vector search), index_manager.py (save/load vectors)
+│   ├── retrieval/         context_retriever.py
+│   ├── generation/        llm.py (Qwen), prompts.py, response_generator.py
+│   ├── cache.py           answer cache (SQLite)
+│   └── rag_pipeline.py    RAG.answer(question)
+├── evaluation/
+│   ├── datasets/          test_queries.csv, relevance.csv (judgments)
+│   ├── results/           runs.csv, rag_answers.csv
+│   ├── metrics/           precision.py (P@k, AP, F1), recall.py, mrr.py, ndcg.py
+│   └── evaluate_text.py, evaluate_image.py, evaluate_ranking.py, evaluate_rag.py
+├── notebooks/             step-by-step notebooks 00–07 (see below)
+├── web/
+│   ├── backend/           main.py, api/ (routes/, dependencies.py), schemas/, services/
+│   └── frontend/src/      pages/, components/ (search, movie, chat, image-search), services/, hooks/, types/
+├── scripts/               download_dataset.py, preprocess_data.py, build_text_index.py,
+│                          build_vector_index.py, build_image_index.py, clip_parts.py
+├── tests/                 pytest unit tests (tiny made-up data, no models or downloads)
+├── data_hub.py            every data/index path + download/upload with Hugging Face
+├── requirements.txt
+└── .env.example           optional settings (RAG_MODEL, RAG_CACHE, HF_DATA_REPO)
+```
 
 ## Setup (once per computer)
 
 ### 1. Get the code and data
 1. Get the code (GitHub or a copy of the `Project` folder).
-2. From the team Google Drive, download these files into the **same folders**:
+2. Download the data from Hugging Face (after the Python environment in step 2 is set up):
+   ```
+   python data_hub.py
+   ```
+   It puts every file below into the right folder (dataset repo `tozenz/movie-search-data`; change it with the `HF_DATA_REPO` environment variable).
+   The backend also runs this automatically at startup if a file is missing.
+   Without internet access to Hugging Face, download the same files from the team Google Drive into the **same folders**:
 
 | File | Folder |
 |---|---|
 | `movies.csv`, `passages.csv`, `movies.jsonl` | `data/processed/` |
-| `passage_vectors.npy`, `passage_ids.json` | `indexes/` |
-| `image_vectors.npy`, `image_movie_ids.json` | `indexes/` |
-| `inverted_index.pkl` *(optional — notebook 03 rebuilds it in ~30 s)* | `indexes/` |
+| `passage_vectors.npy`, `passage_ids.json` | `indexes/vector/` |
+| `image_vectors.npy`, `image_movie_ids.json` | `indexes/image/` |
+| `inverted_index.pkl` *(optional — `python scripts/build_text_index.py` rebuilds it in ~30 s)* | `indexes/text/` |
 
 You do **not** need to collect images or build vectors again — that is already done in these files.
 
 ### 2. Python environment
 Create a virtual environment (`python -m venv .venv`) and select it as the kernel in VS Code / Jupyter.
-Then open `notebooks/00_setup.ipynb`:
-
-1. Run the **install cell** — installs all Python packages.
-2. **Restart the kernel.**
+Then install the packages: `pip install -r requirements.txt` (or run the install cell of `notebooks/00_setup.ipynb`
+and **restart the kernel**).
 
 **Windows/Linux with an NVIDIA GPU only** — install the GPU build of PyTorch once, in a terminal with `.venv` active
 (~2.5–3 GB, ~10–15 min; run it **once** and wait for it to finish; stop notebooks and the backend first):
@@ -81,6 +115,23 @@ npm run dev
 ```
 Open **http://localhost:5173** (API docs: http://localhost:8000/docs). Run one backend process only, without `--reload`.
 
+## Scripts, evaluation and tests
+Run from the Project folder with `.venv` active:
+
+| Command | What |
+|---|---|
+| `python scripts/download_dataset.py` | Same as `python data_hub.py`: download missing data/indexes |
+| `python scripts/preprocess_data.py` | Raw CSV → `movies.csv` + `passages.csv` (needs `data/raw/`) |
+| `python scripts/build_text_index.py` | `passages.csv` → `indexes/text/inverted_index.pkl` (~30 s) |
+| `python scripts/build_vector_index.py` | MiniLM passage vectors → `indexes/vector/` (GPU recommended) |
+| `python scripts/build_image_index.py --limit 200` | Encode more posters with CLIP → `indexes/image/` (resumable) |
+| `python scripts/clip_parts.py run --part 1 --parts 3` | Share the poster encoding between teammates (see the file) |
+| `python -m evaluation.evaluate_ranking` | Scores of every method from the saved runs (no models needed) |
+| `python -m evaluation.evaluate_text` / `evaluate_image` | Re-run the methods on the test queries, then score them |
+| `python -m evaluation.evaluate_rag --generate` | Answer the RAG test questions → `evaluation/results/rag_answers.csv` |
+| `python -m pytest tests` | Unit tests (~2 s) |
+| `python data_hub.py upload` | Upload new data/indexes to the Hugging Face repo (needs write access) |
+
 ## Notebooks
 | Notebook | What | Re-run needed? |
 |---|---|---|
@@ -91,14 +142,14 @@ Open **http://localhost:5173** (API docs: http://localhost:8000/docs). Run one b
 | `04_text_semantic_HF` | MiniLM embeddings, hybrid search (RRF), cross-encoder re-ranker, `search()` | Optional |
 | `05_image_clip_HF` | CLIP photo search and posters by words | Optional |
 | `06_rag_llm_HF` | RAG answers with Qwen | Optional |
-| `07_evaluation` | P@10, R@10, F1@10, MAP, NDCG@10 for every method | Optional |
+| `07_evaluation` | P@10, R@10, F1@10, MAP, NDCG@10 for every method (also `evaluation/*.py`) | Optional |
 
 ## Data notes
 - **IDs:** movie = `movie_<row>` (0-based row in the raw CSV); passage = `movie_<row>_p<number>`. Do not change them — indexes and evaluation depend on them.
 - **Passages:** plots split into 120-word chunks with a 20-word overlap (132,525 passages).
 - **Genres:** 6,546 movies had no usable genre; it was predicted from the plot (TF-IDF + logistic regression, top genre correct 62% of the time).
 - **Images:** only image **URLs** are stored, never image files. Collected newest movies first, following Wikipedia's robots.txt
-  (article pages only, 1 request per second, team contact in the User-Agent — set `CONTACT` in `image_search/polite.py`).
+  (article pages only, 1 request per second, team contact in the User-Agent — set `CONTACT` in `image_search/preprocessing/polite.py`).
   Posters on the website load directly from Wikimedia, so they need internet.
 
 ## Models used (Hugging Face, no fine-tuning)
@@ -112,11 +163,20 @@ Open **http://localhost:5173** (API docs: http://localhost:8000/docs). Run one b
 Dataset: *Wikipedia Movie Plots* (Kaggle), plots from Wikipedia. Posters: Wikimedia.
 
 ## Evaluation (40 text queries, 964 judged pairs, judge agreement 99.6%)
-| Method | P@10 | R@10 | F1@10 | MAP | NDCG@10 |
-|---|---|---|---|---|---|
-| TF-IDF | 0.232 | 0.498 | 0.277 | 0.333 | 0.425 |
-| BM25 | 0.300 | 0.566 | 0.344 | 0.434 | 0.517 |
-| BM25 + aliases + field boost | 0.330 | 0.645 | 0.380 | 0.537 | 0.607 |
-| Embeddings (MiniLM) | 0.230 | 0.485 | 0.277 | 0.396 | 0.486 |
-| Hybrid (RRF) | 0.315 | 0.630 | 0.372 | 0.570 | 0.639 |
-| **Hybrid + re-ranker** | **0.350** | **0.654** | **0.403** | **0.623** | **0.675** |
+`python -m evaluation.evaluate_ranking` prints this table from `evaluation/results/runs.csv`.
+
+| Method | P@10 | R@10 | F1@10 | MAP | MRR | NDCG@10 |
+|---|---|---|---|---|---|---|
+| TF-IDF | 0.232 | 0.498 | 0.277 | 0.333 | 0.421 | 0.425 |
+| BM25 | 0.300 | 0.566 | 0.344 | 0.434 | 0.530 | 0.517 |
+| BM25 + aliases + field boost | 0.330 | 0.645 | 0.380 | 0.537 | 0.615 | 0.607 |
+| Embeddings (MiniLM) | 0.230 | 0.485 | 0.277 | 0.396 | 0.596 | 0.486 |
+| Hybrid (RRF) | 0.315 | 0.630 | 0.372 | 0.570 | 0.707 | 0.639 |
+| **Hybrid + re-ranker** | **0.350** | **0.654** | **0.403** | **0.623** | **0.740** | **0.675** |
+
+## Not included on purpose
+- `data/images/`: posters are never saved (only URLs; see Data notes).
+- A vector database server: 132k vectors fit in memory and one NumPy dot product takes a few ms (`rag/vectorstore/vector_db.py`).
+- Separate frontend pages/router, `store/`, `public/`: the website is one page (`pages/HomePage.tsx`) with little shared state.
+- `docker-compose.yml`: the app runs with two commands (see Run the website).
+- `.env`: the code reads settings from environment variables; see `.env.example`.

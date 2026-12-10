@@ -1,11 +1,13 @@
 # Big files, images, and keys never go to GitHub
-data/
+data/*
+!data/README.md
 indexes/
 .env
 
 # Python / Jupyter
 __pycache__/
 *.pyc
+.pytest_cache/
 .venv/
 venv/
 .ipynb_checkpoints/
