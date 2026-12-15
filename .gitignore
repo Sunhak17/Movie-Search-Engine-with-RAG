@@ -1,6 +1,5 @@
 # Big files, images, and keys never go to GitHub
 data/*
-!data/README.md
 indexes/
 .env
 
