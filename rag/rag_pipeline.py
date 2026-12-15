@@ -13,7 +13,6 @@ from rag.retrieval.context_retriever import retrieve
 
 __all__ = ['RAG', 'MODEL_NAME', 'pick_device', 'retrieve']
 
-
 class RAG:
     def __init__(self, engine, model_name=MODEL_NAME, device=None, cache=True):
         self.engine = engine

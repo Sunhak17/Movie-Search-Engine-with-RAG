@@ -6,7 +6,6 @@ from web.backend.services import search_service
 
 router = APIRouter(tags=['search'])
 
-
 @router.get('/search', response_model=SearchResponse)
 def search(q: str = Query(..., description='Search words'), k: int = Query(10, ge=1, le=50),
            engine=Depends(get_engine), plots=Depends(get_plots)):

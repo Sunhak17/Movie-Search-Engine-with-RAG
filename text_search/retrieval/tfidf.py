@@ -4,7 +4,6 @@ from collections import Counter
 
 import numpy as np
 
-
 def doc_norms(postings, n_docs):
     """Length of every passage's TF-IDF vector (computed once, ~1 s)."""
     sq = np.zeros(n_docs, dtype=np.float64)
@@ -12,7 +11,6 @@ def doc_norms(postings, n_docs):
         w = (1 + np.log(counts)) * math.log(n_docs / len(rows))
         sq[rows] += w ** 2
     return np.sqrt(sq)
-
 
 def tfidf_scores(postings, n_docs, norms, tokens):
     """Cosine similarity between the query tokens and every passage."""

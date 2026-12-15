@@ -1,7 +1,4 @@
-"""passages.csv -> indexes/text/inverted_index.pkl (~30 s).
-
-    python scripts/build_text_index.py
-"""
+"""passages.csv -> indexes/text/inverted_index.pkl (~30 s)."""
 import sys
 from pathlib import Path
 

@@ -1,9 +1,7 @@
-"""Pick the passages the LLM answers from: hybrid search + re-rank, no duplicate texts,
-plus the opening passage of the best movie (it usually names the main characters)."""
+"""Passages for the LLM: hybrid search + re-rank, plus the best movie's opening passage."""
 import pandas as pd
 
 COLUMNS = ['rank', 'movie_id', 'title', 'year', 'score', 'matched_by', 'passage_id', 'text', 'image_url']
-
 
 def retrieve(engine, question, k=5):
     passages = engine.text.passages

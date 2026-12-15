@@ -2,12 +2,10 @@ from pydantic import BaseModel
 
 from web.backend.schemas.movie import Movie
 
-
 class Source(BaseModel):
     title: str
     year: int
     movie_id: str
-
 
 class AskResponse(BaseModel):
     question: str

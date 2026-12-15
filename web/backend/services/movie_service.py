@@ -7,19 +7,14 @@ from data_hub import MOVIES_CSV
 
 SENTENCE_END = re.compile(r'[.!?]["\')\]]*(?=\s+["\'(\[]?[A-Z0-9]|\s*$)')
 
-
 def load_plots():
-    """movie_id -> full plot."""
     return pd.read_csv(MOVIES_CSV, usecols=['movie_id', 'plot']).set_index('movie_id')['plot']
 
-
 def get_plot(plots, movie_id):
-    """Full plot, or None if the movie does not exist."""
     return plots.at[movie_id] if movie_id in plots.index else None
 
-
 def whole_sentences(text, plot):
-    """Widen a 120-word passage to whole sentences, using the full plot it came from."""
+    """Widen a passage to whole sentences of its plot."""
     start = plot.find(text)
     if start < 0:
         return text
@@ -29,9 +24,8 @@ def whole_sentences(text, plot):
     end = min((e for e in ends if e >= end), default=len(plot))
     return plot[start:end].strip()
 
-
 def to_movies(df, plots=None):
-    """Results DataFrame -> list of dicts for the Movie schema (NaN -> None, has_more for 'See more')."""
+    """Results -> Movie dicts (NaN -> None, has_more for 'See more')."""
     rows = df.astype(object).where(pd.notna(df), None).to_dict('records')
     if plots is not None:
         for row in rows:

@@ -3,7 +3,6 @@ import math
 
 import numpy as np
 
-
 def bm25_scores(postings, doc_len, avgdl, tokens, k1=1.5, b=0.75):
     """BM25 score of every passage for the query tokens (doc_len as float32)."""
     scores = np.zeros(len(doc_len), dtype=np.float32)

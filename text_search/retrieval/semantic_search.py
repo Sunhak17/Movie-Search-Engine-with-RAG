@@ -3,7 +3,6 @@ from rag.embeddings.text_embedding import MODEL_NAME, TextEmbedder
 from rag.vectorstore.vector_db import VectorStore
 from text_search.retrieval.utils import make_results, top_k
 
-
 class SemanticSearch:
     def __init__(self, store, passages, movies, model_name=MODEL_NAME):
         if store.ids != passages['passage_id'].tolist():

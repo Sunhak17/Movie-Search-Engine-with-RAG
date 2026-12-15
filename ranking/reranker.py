@@ -3,7 +3,6 @@ import numpy as np
 
 RERANKER_NAME = 'cross-encoder/ms-marco-MiniLM-L-6-v2'
 
-
 class Reranker:
     def __init__(self, model_name=RERANKER_NAME):
         from sentence_transformers import CrossEncoder

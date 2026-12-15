@@ -2,7 +2,6 @@
 from image_search.embeddings.clip_model import MODEL_NAME, ClipModel
 from image_search.retrieval.image_retriever import ImageRetriever
 
-
 class ImageSearch:
     def __init__(self, model_name=MODEL_NAME, device=None):
         self.clip = ClipModel(model_name, device)
@@ -31,5 +30,4 @@ class ImageSearch:
         return self.retriever.search(self.encode_images([photo])[0], k)
 
     def search_by_text(self, text, k=5):
-        """Posters that match a description, e.g. 'a ship sinking in the ocean'."""
         return self.retriever.search(self.encode_text([text])[0], k)

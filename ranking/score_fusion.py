@@ -3,7 +3,6 @@ import numpy as np
 
 from text_search.retrieval.utils import make_results, top_k
 
-
 def rrf(ranked_lists, c=60):
     fused = {}
     for items in ranked_lists:
@@ -11,12 +10,10 @@ def rrf(ranked_lists, c=60):
             fused[item] = fused.get(item, 0.0) + 1.0 / (c + rank)
     return fused
 
-
 def fuse(ranked_lists, c=60):
     """-> (items best first, {item: fused score})."""
     fused = rrf(ranked_lists, c)
     return sorted(fused, key=fused.get, reverse=True), fused
-
 
 def hybrid_search(text_engine, semantic_engine, query, k=10, depth=100, c=60):
     """BM25 top `depth` + embeddings top `depth`, fused with RRF -> results table."""

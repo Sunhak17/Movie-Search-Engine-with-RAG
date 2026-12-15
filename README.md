@@ -47,35 +47,55 @@ Project/
 │                          build_vector_index.py, build_image_index.py, clip_parts.py
 ├── tests/                 pytest unit tests (tiny made-up data, no models or downloads)
 ├── data_hub.py            every data/index path + download/upload with Hugging Face
-├── requirements.txt
-└── .env.example           optional settings (RAG_MODEL, RAG_CACHE, HF_DATA_REPO)
+└── requirements.txt
 ```
 
 ## Setup (once per computer)
 
-### 1. Get the code and data
-1. Get the code (GitHub or a copy of the `Project` folder).
-2. Download the data from Hugging Face (after the Python environment in step 2 is set up):
-   ```
-   python data_hub.py
-   ```
-   It puts every file below into the right folder (dataset repo `tozenz/movie-search-data`; change it with the `HF_DATA_REPO` environment variable).
-   The backend also runs this automatically at startup if a file is missing.
-   Without internet access to Hugging Face, download the same files from the team Google Drive into the **same folders**:
+You need: **Python 3.10+**, **Node.js 18+** (for the website), **Git**, and ~10 GB free disk (packages, models, data).
 
-| File | Folder |
-|---|---|
-| `movies.csv`, `passages.csv`, `movies.jsonl` | `data/processed/` |
-| `passage_vectors.npy`, `passage_ids.json` | `indexes/vector/` |
-| `image_vectors.npy`, `image_movie_ids.json` | `indexes/image/` |
-| `inverted_index.pkl` *(optional — `python scripts/build_text_index.py` rebuilds it in ~30 s)* | `indexes/text/` |
-
-You do **not** need to collect images or build vectors again — that is already done in these files.
+### 1. Get the code
+```
+git clone https://github.com/Sunhak17/Movie-Search-Engine-with-RAG.git Project
+cd Project
+git checkout project-structure      # until this branch is merged into main
+```
+Every command below runs from this `Project` folder.
 
 ### 2. Python environment
-Create a virtual environment (`python -m venv .venv`) and select it as the kernel in VS Code / Jupyter.
-Then install the packages: `pip install -r requirements.txt` (or run the install cell of `notebooks/00_setup.ipynb`
-and **restart the kernel**).
+Python 3.10 or newer. Run these from the `Project` folder to create a virtual environment `.venv` (already in `.gitignore`) and install the packages:
+
+**Windows (PowerShell)**
+```
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+If PowerShell says running scripts is disabled, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate again.
+
+**macOS / Linux**
+```
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+The prompt starts with `(.venv)` when the environment is active. **Activate it again in every new terminal** before running
+`python`, scripts, or the backend (otherwise you get `ModuleNotFoundError: No module named 'numpy'`). Leave it with `deactivate`.
+
+In VS Code / Jupyter, select `.venv` as the interpreter and notebook kernel (*Python: Select Interpreter* / *Select Kernel*).
+Instead of `pip install` in a terminal, you can also run the install cell of `notebooks/00_setup.ipynb` and then **restart the kernel**.
+
+**Linux server without a GPU (e.g. a VPS)**: install the small CPU-only PyTorch first (~200 MB instead of ~2.5 GB), then the rest:
+```
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+```
+For long jobs on a server (e.g. `python -m scripts.clip_parts run --part 1 --parts 1`), run them inside `tmux` so they keep
+running after you disconnect: `tmux new -s clip`, activate `.venv`, start the job, detach with `Ctrl+B` then `d`;
+come back later with `tmux attach -t clip`.
 
 **Windows/Linux with an NVIDIA GPU only** — install the GPU build of PyTorch once, in a terminal with `.venv` active
 (~2.5–3 GB, ~10–15 min; run it **once** and wait for it to finish; stop notebooks and the backend first):
@@ -97,10 +117,30 @@ On slow machines, use the smaller RAG model before starting a notebook or the ba
 The Hugging Face models (~1 GB, plus ~3 GB for Qwen) download automatically the first time they are used.
 Optional: `hf auth login` with your own Hugging Face token for faster downloads. Never put tokens in code or git.
 
-### 3. Website frontend
+### 3. Download the data
+With `.venv` active:
+```
+python data_hub.py            # downloads only the files you do not have yet
+python data_hub.py --force    # downloads everything again (do this once when the team says the data changed)
+```
+It puts every file below into the right folder (dataset repo `tozenz/movie-search-data`; change it with the `HF_DATA_REPO` environment variable).
+The backend also runs this automatically at startup if a file is missing.
+Without internet access to Hugging Face, download the same files from the team Google Drive into the **same folders**:
+
+| File | Folder |
+|---|---|
+| `movies.csv`, `passages.csv`, `movies.jsonl` | `data/processed/` |
+| `passage_vectors.npy`, `passage_ids.json` | `indexes/vector/` |
+| `image_vectors.npy`, `image_movie_ids.json` | `indexes/image/` |
+| `inverted_index.pkl` *(optional — `python scripts/build_text_index.py` rebuilds it in ~30 s)* | `indexes/text/` |
+
+You do **not** need to collect images or build vectors again — that is already done in these files.
+
+### 4. Website frontend
 ```
 cd web/frontend
 npm install
+cd ../..
 ```
 
 ## Run the website
@@ -179,4 +219,5 @@ Dataset: *Wikipedia Movie Plots* (Kaggle), plots from Wikipedia. Posters: Wikime
 - A vector database server: 132k vectors fit in memory and one NumPy dot product takes a few ms (`rag/vectorstore/vector_db.py`).
 - Separate frontend pages/router, `store/`, `public/`: the website is one page (`pages/HomePage.tsx`) with little shared state.
 - `docker-compose.yml`: the app runs with two commands (see Run the website).
-- `.env`: the code reads settings from environment variables; see `.env.example`.
+- `.env`: the code reads optional settings from environment variables only: `RAG_MODEL` (default `Qwen/Qwen2.5-1.5B-Instruct`),
+  `RAG_CACHE` (`off` or a SQLite path), `HF_DATA_REPO` (default `tozenz/movie-search-data`), `HF_TOKEN`.

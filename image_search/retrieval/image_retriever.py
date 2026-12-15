@@ -10,7 +10,6 @@ from image_search.retrieval.image_similarity import cosine_top_k
 VECTORS_PATH = IMAGE_VECTORS
 IDS_PATH = IMAGE_IDS
 
-
 class ImageRetriever:
     def __init__(self, vectors, movie_ids):
         self.vectors = vectors

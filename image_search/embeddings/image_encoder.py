@@ -1,8 +1,4 @@
-"""Build the poster index: download each poster into memory, encode it with CLIP, save the vectors.
-
-Resumable: progress is saved every SAVE_EVERY posters; a stopped run continues where it stopped.
-Run it with scripts/build_image_index.py.
-"""
+"""Build the poster index: download each poster, encode it with CLIP, save (resumable)."""
 import json
 
 import numpy as np
@@ -17,15 +13,13 @@ FAILED_PATH = IMAGE_FAILED
 BATCH = 32
 SAVE_EVERY = 256
 
-
 def atomic_write(path, write_fn):
-    """Write to path.tmp, then swap: a stop never leaves a half-written file."""
+    """Write via a temp file so a stop never leaves a half-written file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + '.tmp')
     with open(tmp, 'wb') as f:
         write_fn(f)
     tmp.replace(path)
-
 
 def load_progress():
     chunks, ids, failed = [], [], {}
@@ -38,16 +32,14 @@ def load_progress():
         failed = json.loads(FAILED_PATH.read_text(encoding='utf-8'))
     return chunks, ids, failed
 
-
 def save_progress(chunks, ids, failed):
     vectors = np.vstack(chunks) if chunks else np.zeros((0, 512), dtype=np.float32)
     atomic_write(VECTORS_PATH, lambda f: np.save(f, vectors))
     atomic_write(IDS_PATH, lambda f: f.write(json.dumps(ids).encode('utf-8')))
     atomic_write(FAILED_PATH, lambda f: f.write(json.dumps(failed).encode('utf-8')))
 
-
 def build(limit=None, first_ids=(), clip=None):
-    """Encode posters not in the index yet (at most `limit`); `first_ids` go first. Returns a loaded ImageSearch."""
+    """Encode posters not in the index yet (at most `limit`, `first_ids` first)."""
     from image_search.image_pipeline import ImageSearch
 
     movies = pd.read_json(MOVIES_JSONL, lines=True)[['movie_id', 'image_url']]

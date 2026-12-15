@@ -6,7 +6,6 @@ from web.backend.services.movie_service import get_plot
 
 router = APIRouter(tags=['movies'])
 
-
 @router.get('/movie/{movie_id}', response_model=MoviePlot)
 def movie_plot(movie_id: str, plots=Depends(get_plots)):
     plot = get_plot(plots, movie_id)

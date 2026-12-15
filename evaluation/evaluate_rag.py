@@ -1,8 +1,4 @@
-"""RAG evaluation: answer the test questions, then judges fill 'correct' and 'supported' (0/1) by hand.
-
-    python -m evaluation.evaluate_rag --generate   # answer the questions not in results/rag_answers.csv yet
-    python -m evaluation.evaluate_rag              # summary of the judged answers
-"""
+"""RAG evaluation; judges fill 'correct'/'supported' (0/1) by hand: python -m evaluation.evaluate_rag [--generate]"""
 import sys
 
 import pandas as pd
@@ -22,14 +18,12 @@ QUESTIONS = [
     'Who is Peter Parker?', 'What is The Godfather about?', 'Who is Indiana Jones?',
     'What happens in Avatar?', 'Who is Rocky Balboa?', 'What happens in Mad Max: Fury Road?',
     'What is Zootopia about?',
-    'What is the name of the actor who played Tony Stark?',   # should be I don't know
-    'How much money did Avatar make?',                        # should be I don't know
+    'What is the name of the actor who played Tony Stark?',   # expect: I don't know
+    'How much money did Avatar make?',                        # expect: I don't know
 ]
-
 
 def load_answers():
     return pd.read_csv(ANSWERS_CSV, dtype=str).fillna('') if ANSWERS_CSV.exists() else pd.DataFrame(columns=['question'])
-
 
 def generate(questions=QUESTIONS):
     from rag.rag_pipeline import RAG
@@ -52,7 +46,6 @@ def generate(questions=QUESTIONS):
     pd.concat([old, pd.DataFrame(rows)], ignore_index=True).to_csv(ANSWERS_CSV, index=False)
     print(f'{len(rows)} new answers -> {ANSWERS_CSV} (fill correct/supported with 0 or 1)')
 
-
 def summary():
     answers = load_answers()
     judged = answers[(answers['correct'] != '') & (answers['supported'] != '')]
@@ -61,7 +54,6 @@ def summary():
         return
     print(f"{len(judged)} answers judged | correct: {judged['correct'].astype(int).mean():.0%} | "
           f"supported by passages: {judged['supported'].astype(int).mean():.0%}")
-
 
 if __name__ == '__main__':
     if '--generate' in sys.argv:

@@ -7,7 +7,6 @@ from image_search.preprocessing.image_transform import open_image
 
 MODEL_NAME = 'openai/clip-vit-base-patch32'
 
-
 def pick_device():
     if torch.cuda.is_available():
         return 'cuda'
@@ -15,13 +14,11 @@ def pick_device():
         return 'mps'
     return 'cpu'
 
-
 def _embeds(out):
-    # Newer transformers return a model output object instead of a tensor
+    # newer transformers return an output object
     if torch.is_tensor(out):
         return out
     return out.pooler_output
-
 
 class ClipModel:
     def __init__(self, model_name=MODEL_NAME, device=None):

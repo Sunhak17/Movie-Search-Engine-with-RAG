@@ -18,17 +18,15 @@ from web.backend.api.routes import chat, image_search, movies, text_search
 from web.backend.schemas import Health
 from web.backend.services.movie_service import load_plots
 
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    ensure_data()                      # download missing data/indexes from Hugging Face
+    ensure_data()
     app.state.engine = SearchEngine()
-    app.state.rag = None               # loaded on the first question (services/chat_service.py)
+    app.state.rag = None               # loaded on the first question
     app.state.rag_lock = threading.Lock()
     app.state.image_index = IMAGE_VECTORS
     app.state.plots = load_plots()
     yield
-
 
 app = FastAPI(title='Movie Search API', lifespan=lifespan)
 app.add_middleware(
@@ -42,7 +40,6 @@ app.include_router(text_search.router)
 app.include_router(image_search.router)
 app.include_router(chat.router)
 app.include_router(movies.router)
-
 
 @app.get('/health', response_model=Health)
 def health(request: Request):

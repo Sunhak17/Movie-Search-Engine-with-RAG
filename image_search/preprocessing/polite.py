@@ -13,11 +13,9 @@ session = requests.Session()
 session.headers['User-Agent'] = USER_AGENT
 _robots = {}
 
-
 def _check_contact():
     if not CONTACT:
         raise RuntimeError('Set CONTACT in image_search/preprocessing/polite.py to the team email or GitHub URL first.')
-
 
 def allowed(url):
     p = urlparse(url)
@@ -28,7 +26,6 @@ def allowed(url):
         rp.parse(r.text.splitlines() if r.ok else [])
         _robots[host] = rp
     return _robots[host].can_fetch(USER_AGENT, url)
-
 
 def get(url, retries=3):
     _check_contact()

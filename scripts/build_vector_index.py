@@ -1,10 +1,4 @@
-"""passages.csv -> indexes/vector/passage_vectors.npy + passage_ids.json (MiniLM embeddings).
-
-    python scripts/build_vector_index.py           # skips if the vectors already exist
-    python scripts/build_vector_index.py --force
-
-~132k passages: a few minutes on a GPU, about an hour on a CPU.
-"""
+"""passages.csv -> MiniLM vectors in indexes/vector/ (--force to rebuild; ~1 h on CPU)."""
 import sys
 from pathlib import Path
 

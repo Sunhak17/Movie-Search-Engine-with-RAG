@@ -1,13 +1,4 @@
-"""Raw Kaggle CSV -> data/processed/movies.csv + passages.csv (same steps as notebooks/01_preprocessing).
-
-    python scripts/preprocess_data.py
-
-1. Clean the plots (citation marks, whitespace).
-2. Group the ~2,000 raw genre spellings into 19 genres; predict the genre from the plot where it is unknown
-   (TF-IDF + logistic regression).
-3. Split plots into 120-word passages with a 20-word overlap.
-Do not change IDs or chunking once shared - indexes and evaluation depend on them.
-"""
+"""Raw Kaggle CSV -> movies.csv + passages.csv (same as notebook 01). Do not change IDs or chunking."""
 import re
 import sys
 from pathlib import Path
@@ -44,13 +35,11 @@ GENRE_KEYWORDS = {
 }
 PATTERNS = {g: re.compile(r'\b(' + '|'.join(map(re.escape, kws)) + r')\b') for g, kws in GENRE_KEYWORDS.items()}
 
-
 def to_groups(raw_genre):
     g = str(raw_genre).lower().strip()
     if g in {'unknown', '', 'nan', '-'}:
         return []
     return [name for name, pat in PATTERNS.items() if pat.search(g)]
-
 
 def load_movies(raw_path=RAW_CSV):
     raw = pd.read_csv(raw_path)
@@ -66,9 +55,8 @@ def load_movies(raw_path=RAW_CSV):
         'plot': raw['Plot'].map(clean_text),
     })
 
-
 def fill_genres(movies):
-    """Adds 'genre' (genres joined by |). Returns the held-out accuracy of the predicted top genre."""
+    """Add 'genre' (joined by |), predicting unknown ones; returns held-out top-genre accuracy."""
     from sklearn.feature_extraction.text import TfidfVectorizer
     from sklearn.linear_model import LogisticRegression
     from sklearn.model_selection import train_test_split
@@ -95,7 +83,6 @@ def fill_genres(movies):
     print(f'Filled {int((~known).sum())} unknown genres (top genre correct {accuracy:.0%} on held-out movies)')
     return movies.drop(columns=['genre_list', 'genre_original']), accuracy
 
-
 def main():
     movies, _ = fill_genres(load_movies())
     passages = make_passages(movies)
@@ -104,7 +91,6 @@ def main():
     passages.to_csv(PASSAGES_CSV, index=False)
     print(f'{len(movies)} movies -> {MOVIES_CSV}\n{len(passages)} passages ({CHUNK_WORDS} words, '
           f'{OVERLAP} overlap, tails under {MIN_TAIL} merged) -> {PASSAGES_CSV}')
-
 
 if __name__ == '__main__':
     main()

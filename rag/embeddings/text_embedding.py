@@ -3,7 +3,6 @@ import numpy as np
 
 MODEL_NAME = 'sentence-transformers/all-MiniLM-L6-v2'
 
-
 class TextEmbedder:
     def __init__(self, model_name=MODEL_NAME):
         from sentence_transformers import SentenceTransformer

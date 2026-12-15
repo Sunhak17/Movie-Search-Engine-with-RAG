@@ -6,14 +6,12 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 MODEL_NAME = os.environ.get('RAG_MODEL', 'Qwen/Qwen2.5-1.5B-Instruct')
 
-
 def pick_device():
     if torch.cuda.is_available():
         return 'cuda'
     if torch.backends.mps.is_available():
         return 'mps'
     return 'cpu'
-
 
 class LLM:
     def __init__(self, model_name=MODEL_NAME, device=None):

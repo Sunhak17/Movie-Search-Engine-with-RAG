@@ -1,24 +1,8 @@
-"""Finish the CLIP image index by splitting the remaining posters between teammates.
+"""Split the remaining poster encoding into N parts (one per machine), then merge them.
 
-Every teammate needs, in the same folders (python data_hub.py + the team Google Drive):
-    data/processed/movies.csv
-    data/metadata/image_urls_progress.json       (all 34,886 movies checked)
-    indexes/image/image_vectors.npy, image_movie_ids.json, image_failed.json   (what is already encoded)
-
-1. Each teammate runs ONE part (same --parts number for everyone), from the Project folder:
-       python -m scripts.clip_parts run --part 1 --parts 3
-       python -m scripts.clip_parts run --part 2 --parts 3
-       python -m scripts.clip_parts run --part 3 --parts 3
-   Safe to stop (Ctrl+C) and run the same command again: it continues where it stopped.
-   Output: indexes/image/parts/part_K_of_N.npy + _ids.json + _failed.json -> upload these 3 files to the Drive.
-
-2. One person puts every part file in indexes/image/parts/ and runs:
-       python -m scripts.clip_parts merge --parts 3
-   This adds the parts to indexes/image/image_vectors.npy / image_movie_ids.json / image_failed.json
-   and rewrites data/processed/movies.jsonl with all image URLs. Then upload them: python data_hub.py upload
-
-Check what is left without downloading anything:
-       python -m scripts.clip_parts status --parts 3
+    python -m scripts.clip_parts run --part K --parts N    # resumable; writes indexes/image/parts/
+    python -m scripts.clip_parts merge --parts N           # add all parts to the index, rewrite movies.jsonl
+    python -m scripts.clip_parts status --parts N
 """
 import argparse
 import json
@@ -42,13 +26,11 @@ PARTS_DIR = IMAGE_PARTS_DIR
 BATCH = 32
 SAVE_EVERY = 256
 
-
 def read_json(path, default):
     return json.loads(path.read_text(encoding='utf-8')) if path.exists() else default
 
-
 def movies_with_urls():
-    """movies.csv + image_url from the progress file, newest first (same order as notebook 02)."""
+    """movies.csv + image_url from the progress file."""
     movies = pd.read_csv(MOVIES_CSV)
     done = read_json(PROGRESS, None)
     if done is None:
@@ -57,9 +39,8 @@ def movies_with_urls():
     movies['image_status'] = movies['movie_id'].map(lambda m: done.get(m, {}).get('status', 'not_checked'))
     return movies
 
-
 def remaining(movies):
-    """Movies whose poster URL is not encoded yet; one movie per URL. Same result on every laptop."""
+    """Movies whose poster is not encoded yet, one per URL (same on every machine)."""
     ids = read_json(IDS_PATH, [])
     failed = read_json(FAILED_PATH, {})
     pool = movies[movies['image_url'].notna()].sort_values('year', ascending=False, kind='stable')
@@ -68,15 +49,12 @@ def remaining(movies):
     todo = todo[~todo['image_url'].isin(encoded_urls)]
     return todo.drop_duplicates('image_url')[['movie_id', 'image_url']].reset_index(drop=True)
 
-
 def part_paths(part, parts):
     base = PARTS_DIR / f'part_{part}_of_{parts}'
     return base.with_suffix('.npy'), base.with_name(base.name + '_ids.json'), base.with_name(base.name + '_failed.json')
 
-
 def my_part(todo, part, parts):
-    return todo[todo.index % parts == part - 1]           # round-robin: every part gets new and old movies
-
+    return todo[todo.index % parts == part - 1]           # round-robin
 
 def save_part(paths, chunks, ids, failed):
     vec_path, ids_path, failed_path = paths
@@ -85,13 +63,12 @@ def save_part(paths, chunks, ids, failed):
     _write(ids_path, lambda f: f.write(json.dumps(ids).encode('utf-8')))
     _write(failed_path, lambda f: f.write(json.dumps(failed).encode('utf-8')))
 
-
 def run(part, parts):
     if not 1 <= part <= parts:
         raise SystemExit('--part must be between 1 and --parts')
     paths = part_paths(part, parts)
     chunks, ids, failed = [], [], {}
-    if paths[0].exists():                                  # resume
+    if paths[0].exists():
         chunks = [np.load(paths[0])]
         ids = read_json(paths[1], [])
         failed = read_json(paths[2], {})
@@ -129,11 +106,10 @@ def run(part, parts):
             if unsaved >= SAVE_EVERY:
                 save_part(paths, chunks, ids, failed)
                 unsaved = 0
-    finally:                                               # also runs on Ctrl+C
+    finally:
         encode_batch()
         save_part(paths, chunks, ids, failed)
         print(f'Saved part {part}: {len(ids)} vectors, {len(failed)} failed -> {paths[0].parent}')
-
 
 def status(parts):
     todo = remaining(movies_with_urls())
@@ -143,7 +119,6 @@ def status(parts):
         paths = part_paths(part, parts)
         n_done = len(read_json(paths[1], [])) + len(read_json(paths[2], {}))
         print(f'  part {part}: {n_done}/{len(mine)} done' + ('' if paths[0].exists() else ' (no file here)'))
-
 
 def merge(parts):
     all_paths = [part_paths(k, parts) for k in range(1, parts + 1)]
@@ -166,7 +141,7 @@ def merge(parts):
         print(f'{vec_path.name}: +{len(keep)} vectors')
 
     for m in seen:
-        failed.pop(m, None)                                # encoded in some part -> not failed
+        failed.pop(m, None)
     merged = np.vstack(chunks).astype(np.float32)
     _write(VECTORS_PATH, lambda f: np.save(f, merged))
     _write(IDS_PATH, lambda f: f.write(json.dumps(ids).encode('utf-8')))
@@ -177,7 +152,6 @@ def merge(parts):
     print(f'Index now: {len(ids)} vectors, {len(failed)} failed | movies.jsonl: '
           f'{movies["image_url"].notna().sum()} movies with an image URL')
     print('Upload the new index: python data_hub.py upload')
-
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

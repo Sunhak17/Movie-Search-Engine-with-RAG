@@ -1,5 +1,4 @@
-"""The full search: hybrid text (BM25 + embeddings, RRF) -> cross-encoder re-rank -> one result per movie,
-optionally fused with photo search. Used by RAG, the website and the evaluation."""
+"""Full search: BM25 + embeddings (RRF) -> re-rank -> one result per movie, optionally fused with photo search."""
 import pandas as pd
 
 from data_hub import MOVIES_JSONL
@@ -10,7 +9,6 @@ from text_search.retrieval.utils import top_k
 from text_search.text_pipeline import TextSearch
 
 METHODS = ['tfidf', 'bm25', 'bm25_aliases', 'embeddings', 'hybrid', 'hybrid_rerank']
-
 
 class SearchEngine:
     def __init__(self, depth=100, rerank_top=50):

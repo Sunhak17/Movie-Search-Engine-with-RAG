@@ -1,9 +1,4 @@
-"""Encode movie posters with CLIP -> indexes/image/ (resumable; safe to stop with Ctrl+C).
-
-    python scripts/build_image_index.py --limit 200
-
-To share the work between teammates, use scripts/clip_parts.py instead.
-"""
+"""Encode posters with CLIP -> indexes/image/ (resumable). To split the work, use clip_parts.py."""
 import argparse
 import sys
 from pathlib import Path

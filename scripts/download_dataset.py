@@ -1,8 +1,4 @@
-"""Download data/processed/ and indexes/ from the Hugging Face dataset repo (only missing files).
-
-    python scripts/download_dataset.py            # missing files only
-    python scripts/download_dataset.py --force    # everything again
-"""
+"""Download missing data/indexes from Hugging Face (--force: all files)."""
 import sys
 from pathlib import Path
 

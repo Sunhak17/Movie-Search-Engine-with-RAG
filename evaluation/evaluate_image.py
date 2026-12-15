@@ -1,10 +1,6 @@
-"""Run photo search on the photo queries (photos in data/test_photos/), save the rankings, print the scores.
-
-    python -m evaluation.evaluate_image
-"""
+"""Photo search on the photo queries -> runs.csv -> scores: python -m evaluation.evaluate_image"""
 from data_hub import TEST_PHOTOS_DIR
 from evaluation.evaluate_ranking import load_queries, main as print_scores, make_runs, save_runs, update_judging_pool
-
 
 def photo_runs(engine, queries):
     photo_queries = queries[queries['type'] == 'photo']
@@ -18,7 +14,6 @@ def photo_runs(engine, queries):
 
     return make_runs(engine, photo_queries, {'photo': args})
 
-
 def main():
     from ranking.ranking_pipeline import SearchEngine
 
@@ -27,7 +22,6 @@ def main():
     runs = save_runs(photo_runs(engine, queries), ['photo'])
     update_judging_pool(runs, queries, engine.text.movies)
     print_scores()
-
 
 if __name__ == '__main__':
     main()

@@ -13,14 +13,11 @@ DEFAULT_PATH = RAG_CACHE_PATH
 SIMILARITY = 0.92
 COMPARE_TOP = 3
 
-
 def normalize(question):
     return re.sub(r'\s+', ' ', re.sub(r'[^\w\s]', ' ', question.lower())).strip()
 
-
 def numbers(question):
     return sorted(re.findall(r'\d+', question))
-
 
 class AnswerCache:
     def __init__(self, path=None):

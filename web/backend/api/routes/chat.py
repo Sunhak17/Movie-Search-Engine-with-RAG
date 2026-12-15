@@ -6,7 +6,6 @@ from web.backend.services import chat_service
 
 router = APIRouter(tags=['ask'])
 
-
 @router.get('/ask', response_model=AskResponse)
 def ask(q: str = Query(..., description='A question about a movie'), state=Depends(get_state)):
     if not q.strip():

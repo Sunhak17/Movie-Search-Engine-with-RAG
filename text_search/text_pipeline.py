@@ -15,10 +15,8 @@ from text_search.retrieval.utils import make_results, top_k
 
 ALIASES_PATH = Path(__file__).with_name('aliases.json')
 
-
 def contains_phrase(text, phrase):
     return re.search(r'(?<!\w)' + re.escape(phrase) + r'(?!\w)', text) is not None
-
 
 class TextSearch:
     def __init__(self, index, passages, movies, aliases=None,
