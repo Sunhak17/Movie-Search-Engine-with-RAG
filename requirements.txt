@@ -1,0 +1,27 @@
+# pip install -r requirements.txt
+# NVIDIA GPU: install the CUDA build of torch afterwards (see README).
+
+# Data + text search
+pandas
+numpy
+requests
+nltk
+rank-bm25
+scikit-learn
+tqdm
+
+# Hugging Face models (embeddings, re-ranker, CLIP, Qwen) and the dataset repo
+sentence-transformers
+transformers
+torch
+pillow
+huggingface_hub
+
+# Website backend
+fastapi
+uvicorn[standard]
+python-multipart
+
+# Tests
+pytest
+httpx
