@@ -11,7 +11,7 @@ poster URLs ─► CLIP vectors ─► photo search ─────────�
 ## Folders
 ```
 Project/
-├── data/                  data (not in git, see data/README.md): raw/, processed/, metadata/, test_photos/
+├── data/                  data (not in git, download with python data_hub.py): raw/, processed/, metadata/, test_photos/
 ├── indexes/               generated indexes (not in git): text/ (inverted index), vector/ (MiniLM), image/ (CLIP)
 ├── text_search/
 │   ├── preprocessing/     cleaner.py, tokenizer.py, text_normalizer.py (stemming -> preprocess())
