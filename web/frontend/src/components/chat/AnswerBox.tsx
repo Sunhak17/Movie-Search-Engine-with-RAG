@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BookOpen, Film, Loader2, Sparkles } from 'lucide-react'
+import { BookOpen, ExternalLink, Film, Loader2, Sparkles } from 'lucide-react'
 import Markdown from 'react-markdown'
 import type { Answer } from '../../types'
 import PlotText from '../movie/PlotText'
@@ -10,7 +10,6 @@ type Props = {
   modelLoaded: boolean // false = the first question also loads the language model
 }
 
-/** Small poster next to a passage (film icon if the movie has no poster or it fails to load). */
 function PassagePoster({ url, title }: { url: string | null; title: string }) {
   const [failed, setFailed] = useState(false)
   return (
@@ -26,7 +25,6 @@ function PassagePoster({ url, title }: { url: string | null; title: string }) {
   )
 }
 
-/** RAG answer + source movies, and the passages the answer is based on. */
 export default function AnswerBox({ answer, loading, modelLoaded }: Props) {
   const [elapsed, setElapsed] = useState(0)
 
@@ -80,16 +78,28 @@ export default function AnswerBox({ answer, loading, modelLoaded }: Props) {
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
         <span className="text-sm text-stone-500">Sources:</span>
-        {answer.sources.map((s) => (
-          <span key={s.movie_id} className="rounded-full bg-emerald-50 px-3 py-1 text-sm text-emerald-900 ring-1 ring-emerald-200">
-            {s.title} ({s.year})
-          </span>
-        ))}
+        {answer.sources.map((s) =>
+          s.wiki_page ? (
+            <a
+              key={s.movie_id}
+              href={s.wiki_page}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open the Wikipedia page"
+              className="flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-sm text-emerald-900 ring-1 ring-emerald-200 hover:bg-emerald-100"
+            >
+              {s.title} ({s.year}) <ExternalLink className="h-3 w-3" />
+            </a>
+          ) : (
+            <span key={s.movie_id} className="rounded-full bg-emerald-50 px-3 py-1 text-sm text-emerald-900 ring-1 ring-emerald-200">
+              {s.title} ({s.year})
+            </span>
+          ),
+        )}
       </div>
       <p className="mt-4 text-xs text-stone-400">Answers use only the passages below from the movie plots.</p>
     </div>
 
-    {/* the passages, under the answer box */}
     <details className="group">
         <summary className="flex cursor-pointer items-center gap-2 text-sm font-medium text-emerald-700 hover:text-emerald-900">
           <BookOpen className="h-4 w-4" />
@@ -111,6 +121,16 @@ export default function AnswerBox({ answer, loading, modelLoaded }: Props) {
                   </span>
                 }
               />
+              {p.wiki_page && (
+                <a
+                  href={p.wiki_page}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-700 hover:text-emerald-900 hover:underline"
+                >
+                  Wikipedia <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
             </li>
           ))}
         </ol>

@@ -10,6 +10,7 @@ class Movie(BaseModel):
     passage_id: str | None = None
     text: str | None = None
     image_url: str | None = None
+    wiki_page: str | None = None
     has_more: bool = False
 
 class MoviePlot(BaseModel):

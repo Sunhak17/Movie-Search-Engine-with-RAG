@@ -1,4 +1,3 @@
-"""FastAPI app. Run from the Project folder:  python -m uvicorn web.backend.main:app --port 8000"""
 import sys
 import threading
 from contextlib import asynccontextmanager

@@ -1,9 +1,15 @@
 import { Loader2, Search, Sparkles } from 'lucide-react'
+import type { Method } from '../../types'
 import PhotoPicker from '../image-search/PhotoPicker'
+import MethodPicker from './MethodPicker'
+import type { Mode } from './ModeTabs'
 
 type Props = {
+  mode: Mode // search: words/photo + ranking; ask: a question for RAG
   query: string
   onQueryChange: (q: string) => void
+  method: Method
+  onMethodChange: (m: Method) => void
   onSearch: () => void
   onAsk: () => void
   searching: boolean
@@ -15,62 +21,65 @@ type Props = {
   onDark?: boolean // true = on the dark green header, false = on the white start page
 }
 
-/** Search box with a photo button at the end + "Search" and "Ask" buttons. Enter = search. */
 export default function SearchBar(props: Props) {
-  const { query, onQueryChange, onSearch, onAsk, searching, asking, canSearch, photoEnabled, photo, onPhotoChange } = props
+  const { mode, query, onQueryChange, method, onMethodChange, onSearch, onAsk, searching, asking, canSearch, photoEnabled, photo, onPhotoChange } =
+    props
   const onDark = props.onDark ?? true
+  const isAsk = mode === 'ask'
   const busy = searching || asking
   const inputStyle = onDark ? 'shadow-lg ring-1 ring-emerald-950/10' : 'shadow-md ring-1 ring-stone-300'
-  const searchStyle = onDark
+  const buttonStyle = onDark
     ? 'bg-emerald-400 text-emerald-950 hover:bg-emerald-300'
     : 'bg-emerald-700 text-white hover:bg-emerald-800'
-  const askStyle = onDark
-    ? 'bg-white/10 text-white ring-1 ring-white/30 hover:bg-white/20'
-    : 'bg-white text-emerald-800 ring-1 ring-emerald-300 hover:bg-emerald-50'
+  const placeholder = isAsk
+    ? 'Ask about a movie, e.g. Who is Tony Stark?'
+    : photo
+      ? 'Add words (optional) and press Search'
+      : method === 'boolean'
+        ? 'e.g. titanic AND iceberg NOT cameron   (AND, OR, NOT in capitals)'
+        : 'Title, actor, character or a scene'
+  const Icon = isAsk ? Sparkles : Search
+  const loading = isAsk ? asking : searching
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        onSearch()
+        if (isAsk) onAsk()
+        else onSearch()
       }}
-      className="flex flex-col gap-3 sm:flex-row"
+      className="flex flex-col gap-2"
     >
-      <div className="relative flex-1">
-        <Search className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-stone-400" />
-        <input
-          value={query}
-          onChange={(e) => onQueryChange(e.target.value)}
-          placeholder={photo ? 'Add words (optional) and press Search' : 'Title, actor, character, a scene… or a question to Ask'}
-          className={`w-full rounded-xl border-0 bg-white py-3.5 pl-12 text-stone-900 outline-none placeholder:text-stone-400 focus:ring-4 focus:ring-emerald-400/50 ${inputStyle} ${
-            photo ? 'pr-28' : 'pr-12'
-          }`}
-        />
-        <PhotoPicker photo={photo} onPhotoChange={onPhotoChange} enabled={photoEnabled} />
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="relative flex-1">
+          <Icon className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-stone-400" />
+          <input
+            value={query}
+            onChange={(e) => onQueryChange(e.target.value)}
+            placeholder={placeholder}
+            className={`w-full rounded-xl border-0 bg-white py-3.5 pl-12 text-stone-900 outline-none placeholder:text-stone-400 focus:ring-4 focus:ring-emerald-400/50 ${inputStyle} ${
+              !isAsk && photo ? 'pr-28' : 'pr-12'
+            }`}
+          />
+          {!isAsk && <PhotoPicker photo={photo} onPhotoChange={onPhotoChange} enabled={photoEnabled} />}
+        </div>
+
+        <button
+          type="submit"
+          disabled={busy || (isAsk ? !query.trim() : !canSearch)}
+          title={isAsk ? 'Answer the question from the movie plots (RAG)' : undefined}
+          className={`flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-semibold shadow-lg transition disabled:cursor-not-allowed disabled:opacity-50 ${buttonStyle}`}
+        >
+          {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Icon className="h-5 w-5" />}
+          {isAsk ? (asking ? 'Thinking…' : 'Ask') : searching ? 'Searching…' : 'Search'}
+        </button>
       </div>
 
-      <button
-        type="submit"
-        disabled={busy || !canSearch}
-        className={`flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-semibold shadow-lg transition disabled:cursor-not-allowed disabled:opacity-50 ${searchStyle}`}
-      >
-        {searching ? <Loader2 className="h-5 w-5 animate-spin" /> : <Search className="h-5 w-5" />}
-        {searching ? 'Searching…' : 'Search'}
-      </button>
-      <button
-        type="button"
-        onClick={onAsk}
-        disabled={busy || !query.trim()}
-        title="Answer the question from the movie plots (RAG)"
-        className={`flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${askStyle}`}
-      >
-        {asking ? (
-          <Loader2 className="h-5 w-5 animate-spin" />
-        ) : (
-          <Sparkles className={`h-5 w-5 ${onDark ? 'text-emerald-300' : 'text-emerald-600'}`} />
-        )}
-        {asking ? 'Thinking…' : 'Ask'}
-      </button>
+      {!isAsk && (
+        <div className="flex">
+          <MethodPicker method={method} onChange={onMethodChange} onDark={onDark} />
+        </div>
+      )}
     </form>
   )
 }

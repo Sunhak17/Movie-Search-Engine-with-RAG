@@ -1,4 +1,3 @@
-"""Movie plots and turning result tables into API rows."""
 import re
 
 import pandas as pd

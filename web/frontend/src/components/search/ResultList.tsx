@@ -4,11 +4,10 @@ import ResultCard from '../movie/ResultCard'
 
 type Props = {
   results: Result[]
-  query: string // used to highlight words in the passages
+  query: string 
   seconds: number | null
 }
 
-/** The list of result cards. */
 export default function ResultList({ results, query, seconds }: Props) {
   if (results.length === 0) {
     return (

@@ -1,6 +1,10 @@
+from typing import Literal
+
 from pydantic import BaseModel
 
 from web.backend.schemas.movie import Movie
+
+Method = Literal['boolean', 'tfidf', 'bm25', 'bm25_aliases', 'embeddings', 'hybrid', 'hybrid_rerank']
 
 class SearchResponse(BaseModel):
     results: list[Movie]

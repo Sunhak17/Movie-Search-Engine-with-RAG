@@ -1,4 +1,4 @@
-"""Text search pipeline: aliases -> preprocessing -> TF-IDF or BM25 -> title/cast field boost -> results."""
+"""Text search pipeline: aliases -> preprocessing -> TF-IDF, BM25 or Boolean -> title/cast field boost -> results."""
 import json
 import re
 from pathlib import Path
@@ -10,6 +10,7 @@ from config.data_hub import MOVIES_CSV, PASSAGES_CSV
 from text_search.indexing import load_index
 from text_search.preprocessing import preprocess
 from text_search.retrieval.bm25 import bm25_scores
+from text_search.retrieval.boolean import boolean_search
 from text_search.retrieval.tfidf import doc_norms, tfidf_scores
 from text_search.retrieval.utils import make_results, top_k
 
@@ -64,6 +65,15 @@ class TextSearch:
     def bm25_scores(self, tokens):
         return bm25_scores(self.postings, self.doc_len, self.avgdl, tokens, self.k1, self.b)
 
+    def boolean_scores(self, query):
+        """Passages matching the Boolean query, ranked by BM25 (0 for the rest)."""
+        rows, terms = boolean_search(query, self.postings, self.N, preprocess)  # ValueError on bad syntax
+        scores = np.zeros(self.N, dtype=np.float32)
+        if len(rows):
+            # + tiny value so matches with BM25 = 0 (e.g. "NOT titanic") are still kept
+            scores[rows] = self.bm25_scores(terms)[rows] + 1e-6
+        return scores
+
     def field_boost(self, scores, tokens):
         """Multiply a passage's score when the query words are in its movie's title or cast."""
         query = set(tokens)
@@ -78,6 +88,8 @@ class TextSearch:
         return boosted
 
     def score(self, query, method='bm25', boost=True, expand=True):
+        if method == 'boolean':  # exact match of what was typed: no aliases, no boost
+            return self.boolean_scores(query)
         tokens = preprocess(self.expand_query(query) if expand else query)
         scores = self.bm25_scores(tokens) if method == 'bm25' else self.tfidf_scores(tokens)
         return self.field_boost(scores, tokens) if boost else scores

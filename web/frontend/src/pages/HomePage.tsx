@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Clapperboard, ImagePlus, Search, Sparkles } from 'lucide-react'
 import AnswerBox from '../components/chat/AnswerBox'
+import ModeTabs, { type Mode } from '../components/search/ModeTabs'
 import ResultList from '../components/search/ResultList'
 import SearchBar from '../components/search/SearchBar'
 import { useBackendHealth } from '../hooks/useBackendHealth'
 import { ask } from '../services/chatService'
 import { searchByPhoto } from '../services/imageSearchService'
 import { search } from '../services/searchService'
-import type { Answer, Result } from '../types'
+import type { Answer, Method, Result } from '../types'
 
 const FEATURES = [
   { icon: Search, label: 'Keywords + meaning' },
@@ -15,12 +16,13 @@ const FEATURES = [
   { icon: Sparkles, label: 'Ask a question' },
 ]
 
-/** Page layout: dark green header with the search box, then the RAG answer (if asked) and the results. */
 export default function HomePage() {
   const { health, setHealth, offline } = useBackendHealth()
 
+  const [mode, setMode] = useState<Mode>('search')
   const [query, setQuery] = useState('')
   const [photo, setPhoto] = useState<File | null>(null)
+  const [method, setMethod] = useState<Method>('hybrid_rerank')
 
   const [results, setResults] = useState<Result[] | null>(null)
   const [searchedQuery, setSearchedQuery] = useState('') // query of the shown results, for highlighting
@@ -43,7 +45,7 @@ export default function HomePage() {
     setAnswer(null)
     const start = performance.now()
     try {
-      const found = photo ? await searchByPhoto(photo, q) : await search(q)
+      const found = photo ? await searchByPhoto(photo, q, method) : await search(q, method)
       setResults(found)
       setSearchedQuery(q)
       setSeconds((performance.now() - start) / 1000)
@@ -72,8 +74,11 @@ export default function HomePage() {
 
   const searchBar = (onDark: boolean) => (
     <SearchBar
+      mode={mode}
       query={query}
       onQueryChange={setQuery}
+      method={method}
+      onMethodChange={setMethod}
       onSearch={runSearch}
       onAsk={runAsk}
       searching={searching}
@@ -113,7 +118,10 @@ export default function HomePage() {
           </div>
           <p className="mt-4 text-lg text-stone-500">Search 34,886 movie plots by words or a poster photo, or ask a question.</p>
 
-          <div className="mt-8 text-left">{searchBar(false)}</div>
+          <div className="mt-8">
+            <ModeTabs mode={mode} onChange={setMode} onDark={false} />
+          </div>
+          <div className="mt-4 text-left">{searchBar(false)}</div>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3 text-sm text-emerald-800">
             {FEATURES.map(({ icon: Icon, label }) => (
@@ -133,18 +141,23 @@ export default function HomePage() {
   // After searching / asking: compact dark green header on top, results below
   return (
     <div className="min-h-screen">
-      <header className="relative overflow-hidden bg-linear-to-br from-emerald-950 via-emerald-900 to-emerald-800 text-white">
-        <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-emerald-400/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-lime-300/10 blur-3xl" />
+      <header className="relative z-20 bg-linear-to-br from-emerald-950 via-emerald-900 to-emerald-800 text-white">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -top-24 -right-24 h-80 w-80 rounded-full bg-emerald-400/20 blur-3xl" />
+          <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-lime-300/10 blur-3xl" />
+        </div>
 
         <div className="relative px-4 py-6 sm:px-8 lg:px-12">
-          <div className="flex items-center gap-3">
-            <span className="rounded-xl p-2 ring-1 ring-emerald-300/30">
-              <Clapperboard className="h-7 w-7 text-emerald-300" />
-            </span>
-            <h1 className="text-2xl font-extrabold tracking-tight">
-              Movie<span className="text-emerald-300">Search</span>
-            </h1>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <span className="rounded-xl p-2 ring-1 ring-emerald-300/30">
+                <Clapperboard className="h-7 w-7 text-emerald-300" />
+              </span>
+              <h1 className="text-2xl font-extrabold tracking-tight">
+                Movie<span className="text-emerald-300">Search</span>
+              </h1>
+            </div>
+            <ModeTabs mode={mode} onChange={setMode} onDark />
           </div>
           <div className="mt-6">{searchBar(true)}</div>
         </div>

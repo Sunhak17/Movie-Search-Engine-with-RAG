@@ -10,11 +10,16 @@ def get_rag(state):
 
 def ask(state, question):
     result = get_rag(state).answer(question)
+    passages = to_movies(result['passages'], state.plots)
+    wiki = state.engine.wiki_page
+    sources = [{**s, 'wiki_page': wiki.get(s['movie_id'])} for s in result['sources']]
+    for p in passages:
+        p['wiki_page'] = wiki.get(p['movie_id'])
     return {
         'question': result['question'],
         'answer': result['answer'],
-        'sources': result['sources'],
-        'passages': to_movies(result['passages'], state.plots),
+        'sources': sources,
+        'passages': passages,
         'cached': result.get('cached'),
         'cached_from': result.get('cached_from'),
     }

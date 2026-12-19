@@ -4,10 +4,9 @@ import { ImagePlus, X } from 'lucide-react'
 type Props = {
   photo: File | null
   onPhotoChange: (photo: File | null) => void
-  enabled: boolean // image index built?
+  enabled: boolean 
 }
 
-/** Photo button inside the search box + a small preview of the chosen photo with a remove button. */
 export default function PhotoPicker({ photo, onPhotoChange, enabled }: Props) {
   const fileInput = useRef<HTMLInputElement>(null)
   const [preview, setPreview] = useState<string | null>(null)

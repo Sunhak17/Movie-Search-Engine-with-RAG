@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Film } from 'lucide-react'
+import { ExternalLink, Film } from 'lucide-react'
 import type { Result } from '../../types'
 import PlotText from './PlotText'
 
@@ -11,7 +11,6 @@ const BADGE: Record<string, string> = {
 
 const STOP = new Set(['the', 'and', 'for', 'with', 'from', 'into', 'that', 'this', 'who', 'what', 'his', 'her'])
 
-/** Wrap the query's words in <mark> so the user sees why the passage matched. */
 function highlight(text: string, query: string): ReactNode[] {
   const words = query
     .toLowerCase()
@@ -35,7 +34,6 @@ function highlight(text: string, query: string): ReactNode[] {
   return parts
 }
 
-/** One movie: poster image, title, year, where it matched, and the highlighted passage. */
 export default function ResultCard({ result, query }: { result: Result; query: string }) {
   const [imageFailed, setImageFailed] = useState(false)
 
@@ -75,6 +73,17 @@ export default function ResultCard({ result, query }: { result: Result; query: s
             </span>
           ))}
           <span className="text-stone-400">score {result.score.toFixed(3)}</span>
+          {result.wiki_page && (
+            <a
+              href={result.wiki_page}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Source of this plot"
+              className="flex items-center gap-1 text-emerald-700 hover:text-emerald-900 hover:underline"
+            >
+              Wikipedia <ExternalLink className="h-3 w-3" />
+            </a>
+          )}
         </div>
 
         {result.text && (
