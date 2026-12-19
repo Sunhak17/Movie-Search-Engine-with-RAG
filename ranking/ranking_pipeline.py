@@ -1,7 +1,7 @@
 """Full search: BM25 + embeddings (RRF) -> re-rank -> one result per movie, optionally fused with photo search."""
 import pandas as pd
 
-from data_hub import MOVIES_JSONL
+from config.data_hub import MOVIES_JSONL
 from ranking.reranker import RERANKER_NAME, Reranker
 from ranking.score_fusion import rrf
 from text_search.retrieval.semantic_search import SemanticSearch

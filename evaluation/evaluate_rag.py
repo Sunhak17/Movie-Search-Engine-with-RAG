@@ -4,7 +4,7 @@ import sys
 import pandas as pd
 from tqdm import tqdm
 
-from data_hub import ROOT
+from config.data_hub import ROOT
 
 ANSWERS_CSV = ROOT / 'evaluation' / 'results' / 'rag_answers.csv'
 

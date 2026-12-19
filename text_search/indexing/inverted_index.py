@@ -1,7 +1,7 @@
 """Save/load the inverted index: {'postings': {term: (rows, counts)}, 'doc_len': [...], 'passage_ids': [...]}."""
 import pickle
 
-from data_hub import INVERTED_INDEX
+from config.data_hub import INVERTED_INDEX
 
 INDEX_PATH = INVERTED_INDEX
 

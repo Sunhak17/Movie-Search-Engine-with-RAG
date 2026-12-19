@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pandas as pd  # noqa: E402
 
-from data_hub import PASSAGES_CSV  # noqa: E402
+from config.data_hub import PASSAGES_CSV  # noqa: E402
 from text_search.indexing import INDEX_PATH, build_index, save_index  # noqa: E402
 
 if __name__ == '__main__':

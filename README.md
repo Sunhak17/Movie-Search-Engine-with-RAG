@@ -8,10 +8,12 @@ Wikipedia pages ─► preprocessing ─► inverted index ─► TF-IDF / BM25 
 poster URLs ─► CLIP vectors ─► photo search ─────────────────────────┘                                          └─► Qwen (RAG answer)
 ```
 
+Project write-up: [data](docs/01-data.md) · [indexing and classical search](docs/02-indexing-and-classical-search.md) · [modern retrieval and RAG](docs/03-modern-retrieval-and-rag.md) · [evaluation](docs/04-evaluation.md) · [search application](docs/05-search-application.md).
+
 ## Folders
 ```
 Project/
-├── data/                  data (not in git, download with python data_hub.py): raw/, processed/, metadata/, test_photos/
+├── data/                  data (not in git, download with python -m config.data_hub): raw/, processed/, metadata/, test_photos/
 ├── indexes/               generated indexes (not in git): text/ (inverted index), vector/ (MiniLM), image/ (CLIP)
 ├── text_search/
 │   ├── preprocessing/     cleaner.py, tokenizer.py, text_normalizer.py (stemming -> preprocess())
@@ -46,7 +48,7 @@ Project/
 ├── scripts/               download_dataset.py, preprocess_data.py, build_text_index.py,
 │                          build_vector_index.py, build_image_index.py, clip_parts.py
 ├── tests/                 pytest unit tests (tiny made-up data, no models or downloads)
-├── data_hub.py            every data/index path + download/upload with Hugging Face
+├── config/data_hub.py     every data/index path + download/upload with Hugging Face
 └── requirements.txt
 ```
 
@@ -120,8 +122,8 @@ Optional: `hf auth login` with your own Hugging Face token for faster downloads.
 ### 3. Download the data
 With `.venv` active:
 ```
-python data_hub.py            # downloads only the files you do not have yet
-python data_hub.py --force    # downloads everything again (do this once when the team says the data changed)
+python -m config.data_hub            # downloads only the files you do not have yet
+python -m config.data_hub --force    # downloads everything again (do this once when the team says the data changed)
 ```
 It puts every file below into the right folder (dataset repo `tozenz/movie-search-data`; change it with the `HF_DATA_REPO` environment variable).
 The backend also runs this automatically at startup if a file is missing.
@@ -160,7 +162,7 @@ Run from the Project folder with `.venv` active:
 
 | Command | What |
 |---|---|
-| `python scripts/download_dataset.py` | Same as `python data_hub.py`: download missing data/indexes |
+| `python scripts/download_dataset.py` | Same as `python -m config.data_hub`: download missing data/indexes |
 | `python scripts/preprocess_data.py` | Raw CSV → `movies.csv` + `passages.csv` (needs `data/raw/`) |
 | `python scripts/build_text_index.py` | `passages.csv` → `indexes/text/inverted_index.pkl` (~30 s) |
 | `python scripts/build_vector_index.py` | MiniLM passage vectors → `indexes/vector/` (GPU recommended) |
@@ -170,7 +172,7 @@ Run from the Project folder with `.venv` active:
 | `python -m evaluation.evaluate_text` / `evaluate_image` | Re-run the methods on the test queries, then score them |
 | `python -m evaluation.evaluate_rag --generate` | Answer the RAG test questions → `evaluation/results/rag_answers.csv` |
 | `python -m pytest tests` | Unit tests (~2 s) |
-| `python data_hub.py upload` | Upload new data/indexes to the Hugging Face repo (needs write access) |
+| `python -m config.data_hub upload` | Upload new data/indexes to the Hugging Face repo (needs write access) |
 
 ## Notebooks
 | Notebook | What | Re-run needed? |

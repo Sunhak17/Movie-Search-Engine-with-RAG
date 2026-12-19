@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from data_hub import RAG_CACHE_PATH
+from config.data_hub import RAG_CACHE_PATH
 
 DEFAULT_PATH = RAG_CACHE_PATH
 SIMILARITY = 0.92

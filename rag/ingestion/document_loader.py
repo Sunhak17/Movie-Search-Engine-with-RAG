@@ -1,6 +1,6 @@
 import pandas as pd
 
-from data_hub import MOVIES_CSV
+from config.data_hub import MOVIES_CSV
 
 def load_movie_details(path=MOVIES_CSV):
     """Director, cast and genre per movie_id: the facts put in front of each passage."""

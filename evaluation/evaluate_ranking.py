@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from data_hub import MOVIES_CSV, ROOT
+from config.data_hub import MOVIES_CSV, ROOT
 from evaluation.metrics import (average_precision, f1, ndcg_at_k, precision_at_k, recall_at_k,
                                 reciprocal_rank)
 

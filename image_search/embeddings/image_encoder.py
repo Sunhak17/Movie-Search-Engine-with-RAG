@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
-from data_hub import IMAGE_FAILED, MOVIES_JSONL
+from config.data_hub import IMAGE_FAILED, MOVIES_JSONL
 from image_search.preprocessing.image_loader import fetch_image
 from image_search.retrieval.image_retriever import IDS_PATH, VECTORS_PATH
 

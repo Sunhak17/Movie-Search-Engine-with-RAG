@@ -15,7 +15,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from tqdm import tqdm  # noqa: E402
 
-from data_hub import IMAGE_PARTS_DIR, IMAGE_URLS_PROGRESS, MOVIES_CSV, MOVIES_JSONL  # noqa: E402
+from config.data_hub import IMAGE_PARTS_DIR, IMAGE_URLS_PROGRESS, MOVIES_CSV, MOVIES_JSONL  # noqa: E402
 from image_search.embeddings.image_encoder import FAILED_PATH, atomic_write as _write  # noqa: E402
 from image_search.image_pipeline import ImageSearch  # noqa: E402
 from image_search.preprocessing.image_loader import fetch_image  # noqa: E402
@@ -151,7 +151,7 @@ def merge(parts):
     movies.to_json(MOVIES_JSONL, orient='records', lines=True, force_ascii=False)
     print(f'Index now: {len(ids)} vectors, {len(failed)} failed | movies.jsonl: '
           f'{movies["image_url"].notna().sum()} movies with an image URL')
-    print('Upload the new index: python data_hub.py upload')
+    print('Upload the new index: python -m config.data_hub upload')
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from data_hub import MOVIES_CSV, PASSAGES_CSV, PROCESSED_DIR, RAW_CSV  # noqa: E402
+from config.data_hub import MOVIES_CSV, PASSAGES_CSV, PROCESSED_DIR, RAW_CSV  # noqa: E402
 from rag.ingestion.document_processor import CHUNK_WORDS, MIN_TAIL, OVERLAP, make_passages  # noqa: E402
 from text_search.preprocessing.cleaner import clean_text  # noqa: E402
 

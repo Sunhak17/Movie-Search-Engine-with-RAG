@@ -3,7 +3,7 @@ import re
 
 import pandas as pd
 
-from data_hub import MOVIES_CSV
+from config.data_hub import MOVIES_CSV
 
 SENTENCE_END = re.compile(r'[.!?]["\')\]]*(?=\s+["\'(\[]?[A-Z0-9]|\s*$)')
 

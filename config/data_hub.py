@@ -1,12 +1,12 @@
 """Every data/index path, and download/upload with the Hugging Face dataset repo.
 
-    python data_hub.py [--force | upload]
+    python -m config.data_hub [--force | upload]
 """
 import os
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 REPO_ID = os.environ.get('HF_DATA_REPO', 'tozenz/movie-search-data')
 
 DATA_DIR = ROOT / 'data'

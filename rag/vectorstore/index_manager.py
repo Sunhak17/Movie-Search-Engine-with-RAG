@@ -3,7 +3,7 @@ import json
 
 import numpy as np
 
-from data_hub import PASSAGE_IDS, PASSAGE_VECTORS
+from config.data_hub import PASSAGE_IDS, PASSAGE_VECTORS
 
 def save_vectors(vectors, ids, vectors_path=PASSAGE_VECTORS, ids_path=PASSAGE_IDS):
     if len(vectors) != len(ids):

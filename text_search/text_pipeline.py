@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from data_hub import MOVIES_CSV, PASSAGES_CSV
+from config.data_hub import MOVIES_CSV, PASSAGES_CSV
 from text_search.indexing import load_index
 from text_search.preprocessing import preprocess
 from text_search.retrieval.bm25 import bm25_scores
