@@ -1,4 +1,3 @@
-"""passages.csv -> MiniLM vectors in indexes/vector/ (--force to rebuild; ~1 h on CPU)."""
 import sys
 from pathlib import Path
 

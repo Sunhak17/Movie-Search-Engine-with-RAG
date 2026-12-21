@@ -11,5 +11,4 @@ def stem(word):
     return _stemmer.stem(word)
 
 def preprocess(text):
-    """Text -> index terms: tokenize, then Porter-stem every word."""
     return [stem(w) for w in tokenize(text)]

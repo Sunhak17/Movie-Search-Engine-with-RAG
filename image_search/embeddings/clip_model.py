@@ -1,4 +1,3 @@
-"""CLIP (openai/clip-vit-base-patch32): images and text -> the same 512-number space, normalized."""
 import numpy as np
 import torch
 from transformers import CLIPModel, CLIPProcessor

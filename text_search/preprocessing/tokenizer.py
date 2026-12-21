@@ -12,6 +12,5 @@ except LookupError:
 WORD = re.compile(r'[a-z0-9]+')
 
 def tokenize(text):
-    """Lowercase words and numbers, without stop words and single letters."""
     words = WORD.findall(str(text).lower())
     return [w for w in words if w not in STOP_WORDS and (len(w) > 1 or w.isdigit())]

@@ -1,49 +1,25 @@
-import { useEffect, useRef, useState } from 'react'
-import { ImagePlus, X } from 'lucide-react'
+import { useRef } from 'react'
+import { ImagePlus } from 'lucide-react'
 
 type Props = {
-  photo: File | null
-  onPhotoChange: (photo: File | null) => void
-  enabled: boolean 
+  onPhotoChange: (photo: File) => void
+  enabled: boolean
 }
 
-export default function PhotoPicker({ photo, onPhotoChange, enabled }: Props) {
+export default function PhotoPicker({ onPhotoChange, enabled }: Props) {
   const fileInput = useRef<HTMLInputElement>(null)
-  const [preview, setPreview] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!photo) {
-      setPreview(null)
-      return
-    }
-    const url = URL.createObjectURL(photo)
-    setPreview(url)
-    return () => URL.revokeObjectURL(url)
-  }, [photo])
-
-  function clearPhoto() {
-    onPhotoChange(null)
-    if (fileInput.current) fileInput.current.value = ''
+  function choosePhoto() {
+    if (!fileInput.current) return
+    fileInput.current.value = '' // so the same photo can be chosen again
+    fileInput.current.click()
   }
 
   return (
-    <div className="absolute inset-y-0 right-2 flex items-center gap-1">
-      {preview && (
-        <span className="flex items-center gap-1 rounded-lg bg-emerald-50 py-0.5 pr-1 pl-0.5 ring-1 ring-emerald-200">
-          <img src={preview} alt="Chosen photo" className="h-8 w-6 rounded object-cover" />
-          <button
-            type="button"
-            onClick={clearPhoto}
-            aria-label="Remove photo"
-            className="rounded p-0.5 text-stone-500 hover:bg-emerald-100 hover:text-red-600"
-          >
-            <X size={14} />
-          </button>
-        </span>
-      )}
+    <div className="absolute inset-y-0 right-2 flex items-center">
       <button
         type="button"
-        onClick={() => fileInput.current?.click()}
+        onClick={choosePhoto}
         disabled={!enabled}
         aria-label="Search by a poster photo"
         title={enabled ? 'Search by a poster photo' : 'Photo search is not available'}
@@ -56,7 +32,7 @@ export default function PhotoPicker({ photo, onPhotoChange, enabled }: Props) {
         type="file"
         accept="image/*"
         className="hidden"
-        onChange={(e) => onPhotoChange(e.target.files?.[0] ?? null)}
+        onChange={(e) => e.target.files?.[0] && onPhotoChange(e.target.files[0])}
       />
     </div>
   )

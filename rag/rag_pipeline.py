@@ -1,4 +1,3 @@
-"""RAG: question -> retrieve passages -> answer cache -> LLM answer with sources."""
 import os
 
 import pandas as pd

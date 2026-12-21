@@ -1,4 +1,3 @@
-"""Shared objects for the routes, loaded once at startup (see main.py lifespan)."""
 from fastapi import HTTPException, Request
 
 def get_state(request: Request):

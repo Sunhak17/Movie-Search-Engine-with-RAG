@@ -1,4 +1,3 @@
-"""Image search pipeline: a photo or a description -> CLIP vector -> most similar posters."""
 from image_search.embeddings.clip_model import MODEL_NAME, ClipModel
 from image_search.retrieval.image_retriever import ImageRetriever
 
@@ -26,7 +25,6 @@ class ImageSearch:
         self.retriever = ImageRetriever.load()
 
     def search_by_photo(self, photo, k=5):
-        """photo: file path or PIL image."""
         return self.retriever.search(self.encode_images([photo])[0], k)
 
     def search_by_text(self, text, k=5):

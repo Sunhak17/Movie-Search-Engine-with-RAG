@@ -37,7 +37,7 @@ The cross-encoder reads the query and each of the top 50 passages **together**, 
 
 ## Photo search
 
-CLIP encodes 30,502 posters ([image_encoder.py](../image_search/embeddings/image_encoder.py)). A user's photo (e.g. a phone picture of a poster) is encoded the same way and compared by cosine similarity. With text and a photo together, the two rankings are fused with RRF.
+CLIP encodes 30,502 posters ([image_encoder.py](../image_search/embeddings/image_encoder.py)). A user's photo (e.g. a phone picture of a poster) is encoded the same way and compared by cosine similarity. The website searches by words or by photo, one at a time. The API can also take both and fuse the two rankings with RRF.
 
 ## RAG
 

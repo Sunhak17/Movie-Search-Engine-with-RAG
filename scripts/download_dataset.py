@@ -1,4 +1,3 @@
-"""Download missing data/indexes from Hugging Face (--force: all files)."""
 import sys
 from pathlib import Path
 

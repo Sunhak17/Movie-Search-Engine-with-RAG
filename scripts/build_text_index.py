@@ -1,4 +1,3 @@
-"""passages.csv -> indexes/text/inverted_index.pkl (~30 s)."""
 import sys
 from pathlib import Path
 

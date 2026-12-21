@@ -34,7 +34,7 @@ Full docs with "try it out": http://localhost:8000/docs
 
 One page ([HomePage.tsx](../web/frontend/src/pages/HomePage.tsx)):
 
-- **Search tab:** type words, add a poster photo, or both. The **Ranking** menu chooses the method.
+- **Search tab:** type words or choose a poster photo. Typing removes the photo, and choosing a photo clears the words. The **Ranking** menu chooses the method for words.
 - **Ask tab:** type a question and get a RAG answer. It always uses hybrid + re-ranker.
 - **Result cards:** poster, title, year, score, matched passage with the query words highlighted, "See more" for the full plot, and a **Wikipedia** link to the source.
 - **Answer box:** the answer, its source movies and the passages it used, each linked to Wikipedia.

@@ -1,4 +1,3 @@
-"""The poster index: one CLIP vector per movie poster (indexes/image/)."""
 import json
 
 import numpy as np

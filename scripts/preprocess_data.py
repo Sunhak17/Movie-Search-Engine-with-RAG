@@ -1,4 +1,4 @@
-"""Raw Kaggle CSV -> movies.csv + passages.csv (same as notebook 01). Do not change IDs or chunking."""
+# Do not change IDs or chunking: the indexes and labels depend on them
 # Removed duplicates keep their gap in the ids (movie_<row> = row in the raw CSV), so ids never shift.
 import re
 import sys
@@ -57,7 +57,6 @@ def load_movies(raw_path=RAW_CSV):
     })
 
 def drop_duplicate_movies(movies):
-    """One row per Wikipedia page -> (movies without duplicates, {removed movie_id: kept movie_id})."""
     # The same film is often listed twice with different origins (e.g. American + British).
     # Keep the first row, and give it all origins: "American, British".
     key = movies['wiki_page'].fillna(movies['movie_id'])  # no page: never merged
@@ -71,7 +70,6 @@ def drop_duplicate_movies(movies):
     return out.reset_index(drop=True), mapping
 
 def fill_genres(movies):
-    """Add 'genre' (joined by |), predicting unknown ones; returns held-out top-genre accuracy."""
     from sklearn.feature_extraction.text import TfidfVectorizer
     from sklearn.linear_model import LogisticRegression
     from sklearn.model_selection import train_test_split

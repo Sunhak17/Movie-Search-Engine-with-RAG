@@ -37,6 +37,17 @@ export default function HomePage() {
   const canSearch = query.trim() !== '' || photo !== null
   const compact = results !== null || answer !== null || searching || asking // small header once there is something to show
 
+  // words or a photo, never both: the newest one clears the other
+  function changeQuery(q: string) {
+    setQuery(q)
+    if (q) setPhoto(null)
+  }
+
+  function changePhoto(p: File | null) {
+    setPhoto(p)
+    if (p) setQuery('')
+  }
+
   async function runSearch() {
     const q = query
     if (!q.trim() && !photo) return
@@ -45,7 +56,7 @@ export default function HomePage() {
     setAnswer(null)
     const start = performance.now()
     try {
-      const found = photo ? await searchByPhoto(photo, q, method) : await search(q, method)
+      const found = photo ? await searchByPhoto(photo) : await search(q, method)
       setResults(found)
       setSearchedQuery(q)
       setSeconds((performance.now() - start) / 1000)
@@ -76,7 +87,7 @@ export default function HomePage() {
     <SearchBar
       mode={mode}
       query={query}
-      onQueryChange={setQuery}
+      onQueryChange={changeQuery}
       method={method}
       onMethodChange={setMethod}
       onSearch={runSearch}
@@ -86,7 +97,7 @@ export default function HomePage() {
       canSearch={canSearch}
       photoEnabled={imagesReady}
       photo={photo}
-      onPhotoChange={setPhoto}
+      onPhotoChange={changePhoto}
       onDark={onDark}
     />
   )

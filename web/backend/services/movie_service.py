@@ -13,7 +13,6 @@ def get_plot(plots, movie_id):
     return plots.at[movie_id] if movie_id in plots.index else None
 
 def whole_sentences(text, plot):
-    """Widen a passage to whole sentences of its plot."""
     start = plot.find(text)
     if start < 0:
         return text
@@ -24,7 +23,6 @@ def whole_sentences(text, plot):
     return plot[start:end].strip()
 
 def to_movies(df, plots=None):
-    """Results -> Movie dicts (NaN -> None, has_more for 'See more')."""
     rows = df.astype(object).where(pd.notna(df), None).to_dict('records')
     if plots is not None:
         for row in rows:

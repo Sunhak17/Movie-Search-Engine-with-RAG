@@ -1,9 +1,6 @@
-"""Split the remaining poster encoding into N parts (one per machine), then merge them.
-
-    python -m scripts.clip_parts run --part K --parts N    # resumable; writes indexes/image/parts/
-    python -m scripts.clip_parts merge --parts N           # add all parts to the index, rewrite movies.jsonl
-    python -m scripts.clip_parts status --parts N
-"""
+# python -m scripts.clip_parts run --part K --parts N
+# python -m scripts.clip_parts merge --parts N
+# python -m scripts.clip_parts status --parts N
 import argparse
 import json
 import sys
@@ -30,7 +27,6 @@ def read_json(path, default):
     return json.loads(path.read_text(encoding='utf-8')) if path.exists() else default
 
 def movies_with_urls():
-    """movies.csv + image_url from the progress file."""
     movies = pd.read_csv(MOVIES_CSV)
     done = read_json(PROGRESS, None)
     if done is None:
@@ -40,7 +36,6 @@ def movies_with_urls():
     return movies
 
 def remaining(movies):
-    """Movies whose poster is not encoded yet, one per URL (same on every machine)."""
     ids = read_json(IDS_PATH, [])
     failed = read_json(FAILED_PATH, {})
     pool = movies[movies['image_url'].notna()].sort_values('year', ascending=False, kind='stable')
@@ -154,7 +149,7 @@ def merge(parts):
     print('Upload the new index: python -m config.data_hub upload')
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description='Split the poster encoding into parts, then merge them')
     parser.add_argument('command', choices=['run', 'merge', 'status'])
     parser.add_argument('--parts', type=int, required=True, help='how many teammates share the work (same for everyone)')
     parser.add_argument('--part', type=int, help='your part number, 1..parts (for run)')

@@ -1,4 +1,3 @@
-"""Text search pipeline: aliases -> preprocessing -> TF-IDF, BM25 or Boolean -> title/cast field boost -> results."""
 import json
 import re
 from pathlib import Path
@@ -48,7 +47,6 @@ class TextSearch:
         return cls(index, passages, movies, aliases, **kwargs)
 
     def expand_query(self, query):
-        """Add the other names of a character/actor in the query (aliases.json)."""
         q = query.lower()
         extra = []
         for name, others in self.aliases.items():
@@ -66,7 +64,6 @@ class TextSearch:
         return bm25_scores(self.postings, self.doc_len, self.avgdl, tokens, self.k1, self.b)
 
     def boolean_scores(self, query):
-        """Passages matching the Boolean query, ranked by BM25 (0 for the rest)."""
         rows, terms = boolean_search(query, self.postings, self.N, preprocess)  # ValueError on bad syntax
         scores = np.zeros(self.N, dtype=np.float32)
         if len(rows):
@@ -75,7 +72,6 @@ class TextSearch:
         return scores
 
     def field_boost(self, scores, tokens):
-        """Multiply a passage's score when the query words are in its movie's title or cast."""
         query = set(tokens)
         cand = np.flatnonzero(scores)
         if not query or len(cand) == 0:

@@ -1,7 +1,4 @@
-"""Every data/index path, and download/upload with the Hugging Face dataset repo.
-
-    python -m config.data_hub [--force | upload]
-"""
+# python -m config.data_hub [--force | upload]
 import os
 import sys
 from pathlib import Path
@@ -55,7 +52,6 @@ def migrate_layout():
             print(f'Moved {rel(old)} -> {rel(new)}')
 
 def ensure_data(force=False):
-    """Download missing files (all with force=True)."""
     from huggingface_hub import snapshot_download
 
     migrate_layout()

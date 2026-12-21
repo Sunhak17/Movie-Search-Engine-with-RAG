@@ -1,6 +1,7 @@
 import { Loader2, Search, Sparkles } from 'lucide-react'
 import type { Method } from '../../types'
 import PhotoPicker from '../image-search/PhotoPicker'
+import PhotoPreview from '../image-search/PhotoPreview'
 import MethodPicker from './MethodPicker'
 import type { Mode } from './ModeTabs'
 
@@ -14,7 +15,7 @@ type Props = {
   onAsk: () => void
   searching: boolean
   asking: boolean
-  canSearch: boolean // words or a photo given
+  canSearch: boolean // words or a photo given (never both)
   photoEnabled: boolean // image index built?
   photo: File | null
   onPhotoChange: (photo: File | null) => void
@@ -34,7 +35,7 @@ export default function SearchBar(props: Props) {
   const placeholder = isAsk
     ? 'Ask about a movie, e.g. Who is Tony Stark?'
     : photo
-      ? 'Add words (optional) and press Search'
+      ? 'Press Search, or type to search by words instead'
       : method === 'boolean'
         ? 'e.g. titanic AND iceberg NOT cameron   (AND, OR, NOT in capitals)'
         : 'Title, actor, character or a scene'
@@ -57,11 +58,9 @@ export default function SearchBar(props: Props) {
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder={placeholder}
-            className={`w-full rounded-xl border-0 bg-white py-3.5 pl-12 text-stone-900 outline-none placeholder:text-stone-400 focus:ring-4 focus:ring-emerald-400/50 ${inputStyle} ${
-              !isAsk && photo ? 'pr-28' : 'pr-12'
-            }`}
+            className={`w-full rounded-xl border-0 bg-white py-3.5 pr-12 pl-12 text-stone-900 outline-none placeholder:text-stone-400 focus:ring-4 focus:ring-emerald-400/50 ${inputStyle}`}
           />
-          {!isAsk && <PhotoPicker photo={photo} onPhotoChange={onPhotoChange} enabled={photoEnabled} />}
+          {!isAsk && <PhotoPicker onPhotoChange={onPhotoChange} enabled={photoEnabled} />}
         </div>
 
         <button
@@ -75,7 +74,9 @@ export default function SearchBar(props: Props) {
         </button>
       </div>
 
-      {!isAsk && (
+      {/* the ranking methods are for words, so a photo takes their place */}
+      {!isAsk && photo && <PhotoPreview photo={photo} onRemove={() => onPhotoChange(null)} onDark={onDark} />}
+      {!isAsk && !photo && (
         <div className="flex">
           <MethodPicker method={method} onChange={onMethodChange} onDark={onDark} />
         </div>

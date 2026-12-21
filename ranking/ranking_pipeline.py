@@ -1,4 +1,3 @@
-"""Full search: BM25 + embeddings (RRF) -> re-rank -> one result per movie, optionally fused with photo search."""
 import pandas as pd
 
 from config.data_hub import MOVIES_CSV, MOVIES_JSONL
@@ -46,7 +45,6 @@ class SearchEngine:
         return self._clip
 
     def hybrid_fused(self, query):
-        """RRF score of each passage row in the BM25 and embeddings top `depth`."""
         bm25 = top_k(self.text.score(query), self.depth)
         emb = top_k(self.semantic.score(query), self.depth)
         return rrf([bm25, emb])
@@ -56,7 +54,6 @@ class SearchEngine:
         return sorted(fused, key=fused.get, reverse=True)
 
     def method_rows(self, method, query):
-        """Passage rows of one method (not hybrid_rerank), best first, and their scores."""
         if method == 'hybrid':
             fused = self.hybrid_fused(query)
             rows = sorted(fused, key=fused.get, reverse=True)
@@ -125,7 +122,6 @@ class SearchEngine:
         return {m: scores[m] for m in self.dedupe(scores)}
 
     def search(self, query, image=None, k=10, method='hybrid_rerank'):
-        """Top k movies for words and/or a photo; `method` (see METHODS) ranks the words."""
         text = self.text_results(query, method) if query and query.strip() else {}
         photo = self.photo_results(image) if image is not None else {}
 

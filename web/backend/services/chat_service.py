@@ -1,7 +1,7 @@
 from web.backend.services.movie_service import to_movies
 
 def get_rag(state):
-    """Load the LLM on the first question only (~3 GB); the lock stops two requests loading it twice."""
+    # the lock stops two requests from loading the LLM twice
     with state.rag_lock:
         if state.rag is None:
             from rag.rag_pipeline import RAG

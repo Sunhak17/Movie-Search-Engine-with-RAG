@@ -70,9 +70,11 @@ export default function MethodPicker({ method, onChange, onDark }: Props) {
         <div
           role="listbox"
           aria-label="Ranking method"
-          className="absolute bottom-full left-0 z-30 mb-2 w-[24rem] max-w-[calc(100vw-2rem)] rounded-2xl bg-white p-1.5 text-left shadow-xl ring-1 ring-black/5"
+          className={`absolute left-0 z-30 w-[24rem] max-w-[calc(100vw-2rem)] rounded-2xl bg-white p-1.5 text-left shadow-xl ring-1 ring-black/5 ${
+            onDark ? 'top-full mt-2' : 'bottom-full mb-2' // down in the header (no space above it), up on the start page
+          }`}
         >
-          <div className="max-h-64 overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden">
+          <div className="max-h-72 overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden">
           {GROUPS.map((group, gi) => (
             <div key={group} className={gi > 0 ? 'mt-1 border-t border-stone-100 pt-1' : ''}>
               <p className="px-3 pt-2 pb-1 text-xs font-semibold tracking-wide text-stone-400 uppercase">{group}</p>

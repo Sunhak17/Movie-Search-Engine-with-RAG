@@ -1,4 +1,3 @@
-"""Boolean retrieval over the inverted index: AND, OR, NOT and parentheses."""
 # Examples:
 #   titanic AND iceberg            both words
 #   batman OR superman             either word
@@ -70,11 +69,9 @@ class _Parser:
         return ('word', tok)
 
 def parse(query):
-    """Query string -> tree (ValueError with a readable message on bad syntax)."""
     return _Parser(TOKEN.findall(query)).parse()
 
 def evaluate(node, postings, n_docs, preprocess):
-    """Tree -> sorted array of matching passage rows, or None if the node sets no condition."""
     # None comes from a word that is only stop words (e.g. "the"): AND / OR skip it, NOT None stays None.
     kind = node[0]
     if kind == 'word':
@@ -98,7 +95,6 @@ def evaluate(node, postings, n_docs, preprocess):
     return np.union1d(a, b)  # in either
 
 def positive_terms(node, preprocess, negated=False):
-    """Index terms that are not under a NOT (used to rank the matches)."""
     kind = node[0]
     if kind == 'word':
         return [] if negated else preprocess(node[1])
@@ -107,7 +103,6 @@ def positive_terms(node, preprocess, negated=False):
     return positive_terms(node[1], preprocess, negated) + positive_terms(node[2], preprocess, negated)
 
 def boolean_search(query, postings, n_docs, preprocess):
-    """Query -> (sorted matching rows, terms to rank them by)."""
     tree = parse(query)
     rows = evaluate(tree, postings, n_docs, preprocess)
     if rows is None:

@@ -1,4 +1,3 @@
-"""Build the poster index: download each poster, encode it with CLIP, save (resumable)."""
 import json
 
 import numpy as np
@@ -14,7 +13,7 @@ BATCH = 32
 SAVE_EVERY = 256
 
 def atomic_write(path, write_fn):
-    """Write via a temp file so a stop never leaves a half-written file."""
+    # a temp file, so a stop never leaves a half-written file
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + '.tmp')
     with open(tmp, 'wb') as f:
@@ -39,7 +38,6 @@ def save_progress(chunks, ids, failed):
     atomic_write(FAILED_PATH, lambda f: f.write(json.dumps(failed).encode('utf-8')))
 
 def build(limit=None, first_ids=(), clip=None):
-    """Encode posters not in the index yet (at most `limit`, `first_ids` first)."""
     from image_search.image_pipeline import ImageSearch
 
     movies = pd.read_json(MOVIES_JSONL, lines=True)[['movie_id', 'image_url']]

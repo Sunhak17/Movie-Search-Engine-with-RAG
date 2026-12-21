@@ -1,4 +1,3 @@
-"""Remove duplicate movies (same Wikipedia page) from the current data, indexes and evaluation files."""
 # Run once from the Project folder:  python scripts/dedupe_movies.py
 # Nothing is re-encoded: passage ids stay the same, so the vectors of removed movies are only deleted.
 # A copy of every file it changes goes to data/backup_before_dedupe/ first.
@@ -27,7 +26,6 @@ FILES = [MOVIES_CSV, MOVIES_JSONL, PASSAGES_CSV, PASSAGE_VECTORS, PASSAGE_IDS, I
          IMAGE_FAILED, INDEX_PATH, RELEVANCE_CSV, RUNS_CSV]
 
 def backup():
-    """Copy every file this script changes to BACKUP_DIR (an older backup is never overwritten)."""
     for path in FILES:
         target = BACKUP_DIR / path.relative_to(ROOT)
         if path.exists() and not target.exists():
@@ -35,7 +33,6 @@ def backup():
             shutil.copy2(path, target)
 
 def dedupe_jsonl(movies, mapping):
-    """movies.jsonl: drop removed movies, use the merged origin, keep a poster the kept copy lacks."""
     j = pd.read_json(MOVIES_JSONL, lines=True)
     image = j.set_index('movie_id')[['image_url', 'image_status']]
     for old, new in mapping.items():
@@ -50,7 +47,6 @@ def dedupe_jsonl(movies, mapping):
     return len(j)
 
 def dedupe_passage_vectors(passages):
-    """Keep only the vectors of passages that are still in passages.csv (same order)."""
     vectors, ids = load_vectors(PASSAGE_VECTORS, PASSAGE_IDS)
     keep = set(passages['passage_id'])
     rows = [i for i, pid in enumerate(ids) if pid in keep]
@@ -61,7 +57,6 @@ def dedupe_passage_vectors(passages):
     return len(ids), len(new_ids)
 
 def dedupe_image_vectors(mapping):
-    """A removed movie's poster vector is deleted, or moved to the kept movie if that one has none."""
     if not IMAGE_IDS.exists():
         return None
     vectors, ids = load_vectors(IMAGE_VECTORS, IMAGE_IDS)
@@ -83,7 +78,6 @@ def dedupe_image_vectors(mapping):
     return len(ids), len(new_ids)
 
 def remap_relevance(movies, mapping):
-    """Labels of a removed copy now belong to the kept movie; one row per (query, movie)."""
     rel = pd.read_csv(RELEVANCE_CSV, dtype=str).fillna('')
     before = len(rel)
     moved = rel['movie_id'].isin(mapping)
@@ -103,7 +97,6 @@ def remap_relevance(movies, mapping):
     return before, len(rel), int(moved.sum()), int(conflicts)
 
 def remap_runs(mapping):
-    """Saved rankings: removed copy -> kept movie, keep its best rank, renumber 1, 2, 3, ..."""
     runs = pd.read_csv(RUNS_CSV)
     moved = int(runs['movie_id'].isin(mapping).sum())
     runs['movie_id'] = runs['movie_id'].replace(mapping)

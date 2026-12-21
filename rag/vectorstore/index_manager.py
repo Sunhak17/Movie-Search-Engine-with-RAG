@@ -1,4 +1,3 @@
-"""Read and write a vector index: vectors.npy + ids.json (row i of the vectors belongs to ids[i])."""
 import json
 
 import numpy as np
