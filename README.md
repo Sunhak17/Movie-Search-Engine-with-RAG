@@ -120,7 +120,7 @@ The Hugging Face models (~1 GB, plus ~3 GB for Qwen) download automatically the 
 Optional: `hf auth login` with your own Hugging Face token for faster downloads. Never put tokens in code or git.
 
 ### 3. Download the data
-With `.venv` active:
+Run the data cell of `notebooks/00_setup.ipynb`, or in a terminal with `.venv` active:
 ```
 python -m config.data_hub            # downloads only the files you do not have yet
 python -m config.data_hub --force    # downloads everything again (do this once when the team says the data changed)
@@ -177,7 +177,7 @@ Run from the Project folder with `.venv` active:
 ## Notebooks
 | Notebook | What | Re-run needed? |
 |---|---|---|
-| `00_setup` | Install packages, check the data | Once per computer |
+| `00_setup` | Install packages, download the data | Once per computer |
 | `01_preprocessing` | Raw CSV → `movies.csv` (genres filled) + `passages.csv` | No (files shared) |
 | `02_eda` | Charts of the data: years, origins, genres, plot length, words, posters | Optional |
 | `03_collecting_image` | Image URLs from Wikipedia article pages → `movies.jsonl` | No — slow (~1.7 s per movie) |
