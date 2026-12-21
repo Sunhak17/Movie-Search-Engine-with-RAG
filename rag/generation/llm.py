@@ -1,4 +1,3 @@
-"""The Hugging Face chat model (Qwen2.5 by default; set RAG_MODEL to change it)."""
 import os
 
 import torch
@@ -23,7 +22,6 @@ class LLM:
 
     @torch.no_grad()
     def generate(self, messages, max_new_tokens=120):
-        """Chat messages -> the model's reply (greedy, so the same question gives the same answer)."""
         prompt = self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
         inputs = self.tokenizer(prompt, return_tensors='pt').to(self.device)
         out = self.model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)

@@ -1,5 +1,4 @@
 def reciprocal_rank(hits, k=10):
-    """1 / rank of the first relevant result (0 if none in the top k). MRR = mean over queries."""
     for i, h in enumerate(hits[:k]):
         if h:
             return 1 / (i + 1)

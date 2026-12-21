@@ -1,4 +1,3 @@
-"""Every text method on the text queries -> runs.csv -> scores: python -m evaluation.evaluate_text"""
 from evaluation.evaluate_ranking import (TEXT_METHODS, load_queries, main as print_scores, make_runs,
                                          save_runs, update_judging_pool)
 

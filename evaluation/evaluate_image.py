@@ -1,5 +1,4 @@
-"""Photo search on the photo queries -> runs.csv -> scores: python -m evaluation.evaluate_image"""
-from data_hub import TEST_PHOTOS_DIR
+from config.data_hub import TEST_PHOTOS_DIR
 from evaluation.evaluate_ranking import load_queries, main as print_scores, make_runs, save_runs, update_judging_pool
 
 def photo_runs(engine, queries):

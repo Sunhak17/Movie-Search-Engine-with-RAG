@@ -29,7 +29,7 @@ export default function PlotText({ movieId, passage, render = (t) => t, prefix, 
       try {
         setFullPlot(await getPlot(movieId))
       } catch {
-        setFullPlot(passage) // backend unavailable: keep the passage
+        setFullPlot(passage) 
       } finally {
         setLoading(false)
       }

@@ -7,7 +7,6 @@ from tqdm import tqdm
 from text_search.preprocessing import preprocess
 
 def build_index(passages):
-    """passages (DataFrame with passage_id, text) -> inverted index dict (see inverted_index.py)."""
     postings = defaultdict(lambda: (array('i'), array('H')))
     doc_len = np.zeros(len(passages), dtype=np.int32)
 

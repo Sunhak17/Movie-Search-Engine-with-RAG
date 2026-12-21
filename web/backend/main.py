@@ -1,4 +1,3 @@
-"""FastAPI app. Run from the Project folder:  python -m uvicorn web.backend.main:app --port 8000"""
 import sys
 import threading
 from contextlib import asynccontextmanager
@@ -10,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from data_hub import IMAGE_VECTORS, ensure_data
+from config.data_hub import IMAGE_VECTORS, ensure_data
 from rag.generation.llm import MODEL_NAME as RAG_MODEL
 from ranking.ranking_pipeline import SearchEngine
 

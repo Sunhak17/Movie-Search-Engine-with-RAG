@@ -1,4 +1,3 @@
-"""MiniLM sentence embeddings, normalized to length 1 (cosine similarity = dot product)."""
 import numpy as np
 
 MODEL_NAME = 'sentence-transformers/all-MiniLM-L6-v2'

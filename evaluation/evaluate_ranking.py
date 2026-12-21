@@ -1,8 +1,7 @@
-"""Score results/runs.csv against datasets/relevance.csv: python -m evaluation.evaluate_ranking"""
 import numpy as np
 import pandas as pd
 
-from data_hub import MOVIES_CSV, ROOT
+from config.data_hub import MOVIES_CSV, ROOT
 from evaluation.metrics import (average_precision, f1, ndcg_at_k, precision_at_k, recall_at_k,
                                 reciprocal_rank)
 
@@ -29,7 +28,6 @@ def save_runs(new_runs, methods):
     return runs
 
 def make_runs(engine, queries, methods, k=K, **method_args):
-    """methods: {name: query_row -> kwargs for engine.method_ranking, or None to skip}."""
     rows = []
     for q in queries.itertuples():
         for method, args_of in methods.items():
@@ -41,7 +39,6 @@ def make_runs(engine, queries, methods, k=K, **method_args):
     return pd.DataFrame(rows, columns=['query_id', 'method', 'rank', 'movie_id'])
 
 def update_judging_pool(runs, queries, movies):
-    """Add new (query, movie) pairs to relevance.csv; keeps old judgments."""
     plots = pd.read_csv(MOVIES_CSV, usecols=['movie_id', 'plot']).set_index('movie_id')['plot']
     pool = runs[['query_id', 'movie_id']].drop_duplicates()
     pool = pool.merge(queries[['query_id', 'type', 'query', 'photo', 'expected']], on='query_id')
@@ -59,7 +56,6 @@ def update_judging_pool(runs, queries, movies):
     return pool
 
 def final_labels(rel):
-    """'relevant' if filled, else judge1 when both judges agree, else ''."""
     agreed = (rel['judge1'] == rel['judge2']) & (rel['judge1'] != '')
     rel = rel.copy()
     rel['final'] = np.where(rel['relevant'] != '', rel['relevant'], np.where(agreed, rel['judge1'], ''))

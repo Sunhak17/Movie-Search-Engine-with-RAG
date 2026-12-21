@@ -1,4 +1,3 @@
-"""Plots -> passages (chunking), and retrieved passages -> the numbered context blocks the LLM reads."""
 import pandas as pd
 
 CHUNK_WORDS = 120
@@ -16,14 +15,12 @@ def chunk(text, size=CHUNK_WORDS, overlap=OVERLAP, min_tail=MIN_TAIL):
     return chunks
 
 def make_passages(movies):
-    """passage_id = <movie_id>_p<n>."""
     rows = [{'passage_id': f'{movie_id}_p{n}', 'movie_id': movie_id, 'text': text}
             for movie_id, plot in zip(movies['movie_id'], movies['plot'])
             for n, text in enumerate(chunk(plot))]
     return pd.DataFrame(rows)
 
 def short(value, limit=150):
-    """Cut long cast lists at a comma."""
     text = '' if pd.isna(value) else str(value).strip()
     return text if len(text) <= limit else text[:limit].rsplit(',', 1)[0] + ', ...'
 

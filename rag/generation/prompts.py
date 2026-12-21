@@ -9,6 +9,5 @@ INSTRUCTION = ("Answer the question in 2-3 sentences. Each passage starts with f
 PROMPT_VERSION = hashlib.md5((SYSTEM + INSTRUCTION + 'facts-v1').encode()).hexdigest()[:8]
 
 def build_messages(question, blocks):
-    """Context blocks (document_processor.context_blocks) + question -> chat messages."""
     user = f"{INSTRUCTION}\n\nPassages:\n" + '\n\n'.join(blocks) + f'\n\nQuestion: {question}'
     return [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': user}]

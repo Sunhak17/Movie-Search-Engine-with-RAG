@@ -1,10 +1,9 @@
-"""The poster index: one CLIP vector per movie poster (indexes/image/)."""
 import json
 
 import numpy as np
 import pandas as pd
 
-from data_hub import IMAGE_IDS, IMAGE_VECTORS
+from config.data_hub import IMAGE_IDS, IMAGE_VECTORS
 from image_search.retrieval.image_similarity import cosine_top_k
 
 VECTORS_PATH = IMAGE_VECTORS

@@ -1,4 +1,3 @@
-"""Passages for the LLM: hybrid search + re-rank, plus the best movie's opening passage."""
 import pandas as pd
 
 COLUMNS = ['rank', 'movie_id', 'title', 'year', 'score', 'matched_by', 'passage_id', 'text', 'image_url']

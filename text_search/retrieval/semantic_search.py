@@ -1,4 +1,3 @@
-"""Semantic search: MiniLM query vector against the passage vectors (cosine = dot product)."""
 from rag.embeddings.text_embedding import MODEL_NAME, TextEmbedder
 from rag.vectorstore.vector_db import VectorStore
 from text_search.retrieval.utils import make_results, top_k

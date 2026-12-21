@@ -6,6 +6,7 @@ class Source(BaseModel):
     title: str
     year: int
     movie_id: str
+    wiki_page: str | None = None
 
 class AskResponse(BaseModel):
     question: str

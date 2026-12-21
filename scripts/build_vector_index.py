@@ -1,4 +1,3 @@
-"""passages.csv -> MiniLM vectors in indexes/vector/ (--force to rebuild; ~1 h on CPU)."""
 import sys
 from pathlib import Path
 
@@ -6,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pandas as pd  # noqa: E402
 
-from data_hub import PASSAGE_VECTORS, PASSAGES_CSV  # noqa: E402
+from config.data_hub import PASSAGE_VECTORS, PASSAGES_CSV  # noqa: E402
 from rag.embeddings.text_embedding import TextEmbedder  # noqa: E402
 from rag.vectorstore.index_manager import index_exists, save_vectors  # noqa: E402
 

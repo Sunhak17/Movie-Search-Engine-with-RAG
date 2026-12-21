@@ -1,4 +1,3 @@
-"""Polite access to Wikipedia/Wikimedia: robots.txt check, 1 request per second, contact in the User-Agent."""
 import time
 from urllib.parse import urlparse
 from urllib.robotparser import RobotFileParser

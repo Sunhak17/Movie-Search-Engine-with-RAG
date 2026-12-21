@@ -1,4 +1,3 @@
-"""In-memory vector store: exact search by dot product (~200 MB, a few ms per query)."""
 import numpy as np
 import pandas as pd
 

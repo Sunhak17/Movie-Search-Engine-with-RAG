@@ -8,7 +8,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 @pytest.fixture
 def tiny_corpus():
-    """3 movies, 4 passages - enough to check ranking without the real data."""
     movies = pd.DataFrame({
         'movie_id': ['movie_0', 'movie_1', 'movie_2'],
         'title': ['Titanic', 'Iron Man', 'Jaws'],
