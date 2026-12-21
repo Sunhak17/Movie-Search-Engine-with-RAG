@@ -1,6 +1,6 @@
 # 3. Modern retrieval and RAG
 
-**Code:** [text_search/retrieval/semantic_search.py](../text_search/retrieval/semantic_search.py), [ranking/](../ranking/), [image_search/](../image_search/), [rag/](../rag/), notebooks [04](../notebooks/04_text_semantic_HF.ipynb), [05](../notebooks/05_image_clip_HF.ipynb), [06](../notebooks/06_rag_llm_HF.ipynb)
+**Code:** [text_search/retrieval/semantic_search.py](../text_search/retrieval/semantic_search.py), [ranking/](../ranking/), [image_search/](../image_search/), [rag/](../rag/), notebooks [05](../notebooks/05_text_semantic_HF.ipynb), [06](../notebooks/06_image_clip_HF.ipynb), [07](../notebooks/07_rag_llm_HF.ipynb)
 
 ## Pipeline
 
@@ -16,7 +16,7 @@ The website uses `SearchEngine.search()` in [ranking_pipeline.py](../ranking/ran
 
 | Model | Used for | Why this one |
 |---|---|---|
-| `sentence-transformers/all-MiniLM-L6-v2` | dense search (384-dim vectors) | small and fast; 132k passages encode in minutes on a GPU |
+| `sentence-transformers/all-MiniLM-L6-v2` | dense search (384-dim vectors) | small and fast; 129k passages encode in minutes on a GPU |
 | `cross-encoder/ms-marco-MiniLM-L-6-v2` | re-ranking | trained for query–passage relevance; small enough for 50 pairs per query |
 | `openai/clip-vit-base-patch32` | photo search, poster search by words | puts images and text in the same vector space |
 | `Qwen/Qwen2.5-1.5B-Instruct` | RAG answers | runs locally on a laptop GPU; `0.5B` option for slow machines |
@@ -24,7 +24,7 @@ The website uses `SearchEngine.search()` in [ranking_pipeline.py](../ranking/ran
 ## Dense search
 
 Every passage gets a MiniLM vector, normalized to length 1, so cosine similarity = dot product.
-132k × 384 floats fit in memory, and one NumPy dot product takes a few ms, so we did not need a vector database ([vector_db.py](../rag/vectorstore/vector_db.py)).
+129k × 384 floats fit in memory, and one NumPy dot product takes a few ms, so we did not need a vector database ([vector_db.py](../rag/vectorstore/vector_db.py)).
 
 ## Hybrid search (RRF)
 
@@ -33,7 +33,7 @@ We fuse **ranks**, not scores, because BM25 scores and cosine scores are on diff
 
 ## Re-ranking
 
-The cross-encoder reads the query and each of the top 50 passages **together**, so it sees word order and context that BM25 and single embeddings miss. It is too slow to run on all 132k passages, which is why it only re-ranks the hybrid top 50.
+The cross-encoder reads the query and each of the top 50 passages **together**, so it sees word order and context that BM25 and single embeddings miss. It is too slow to run on all 129k passages, which is why it only re-ranks the hybrid top 50.
 
 ## Photo search
 
@@ -55,8 +55,8 @@ From [04-evaluation.md](04-evaluation.md) (NDCG@10 unless noted):
 
 | Method | Helps | Does not help |
 |---|---|---|
-| Embeddings | scene descriptions with different words than the plot: *"astronauts travel through a wormhole…"* 0.50 (BM25) → 1.00 | names: person queries 0.13 (BM25 0.35); *"inception"* 0.00 — a rare word has no useful meaning to MiniLM |
-| Hybrid (RRF) | gets the best of both: MAP 0.434 (BM25) → 0.570 | if one list is very wrong it still adds noise |
-| Re-ranker | best overall (MAP 0.623, MRR 0.740); scenes MRR 0.63 → 0.80; *"tom hanks movies"* 0.00 → 0.95 | title queries NDCG 0.74 → 0.63: it prefers passages that *describe* the word (*"toy story"* 0.53 → 0.38) |
-| RAG | "who is / what happens" questions, with sources to check | facts not in plots (box office, which actor played whom); can only be as good as the retrieved passages |
-| CLIP | posters and photos of posters | > **TODO:** add photo results after running `python -m evaluation.evaluate_image` |
+| Embeddings | scene descriptions with different words than the plot: *"astronauts travel through a wormhole…"* 0.63 (BM25) → 1.00 | names: person queries 0.13 (BM25 0.35); *"inception"* 0.00 — a rare word has no useful meaning to MiniLM |
+| Hybrid (RRF) | gets the best of both: MAP 0.441 (BM25) → 0.570 | if one list is very wrong it still adds noise |
+| Re-ranker | best overall (MAP 0.636, MRR 0.740); scenes MRR 0.63 → 0.80; *"tom hanks movies"* 0.00 → 0.95 | title queries NDCG 0.75 → 0.63: it prefers passages that *describe* the word (*"toy story"* 0.95 → 0.38) |
+| RAG | "who is" questions about main characters, with sources to check | 64% of answers correct: when search misses the movie, the answer is usually wrong. It also mixes up characters and films of the same series, and cannot know facts we do not have (box office) |
+| CLIP | finding the movie from a photo: right movie in the top 10 for 7 of 10 photos, first for 5 | similar-looking films: the *Iron Man* (2008) photo returns other superhero films, and *Mad Max: Fury Road* returns other action films |

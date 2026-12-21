@@ -116,7 +116,7 @@ export default function HomePage() {
               Movie<span className="text-emerald-600">Search</span>
             </h1>
           </div>
-          <p className="mt-4 text-lg text-stone-500">Search 34,886 movie plots by words or a poster photo, or ask a question.</p>
+          <p className="mt-4 text-lg text-stone-500">Search 34,070 movie plots by words or a poster photo, or ask a question.</p>
 
           <div className="mt-8">
             <ModeTabs mode={mode} onChange={setMode} onDark={false} />

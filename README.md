@@ -1,6 +1,6 @@
 # Movie Search — Information Retrieval Project
 
-Search 34,886 Wikipedia movie plots by **words**, by a **poster photo**, or **ask a question** (RAG).
+Search 34,070 Wikipedia movie plots by **words**, by a **poster photo**, or **ask a question** (RAG).
 
 ```
 Wikipedia pages ─► preprocessing ─► inverted index ─► TF-IDF / BM25 ─┐
@@ -41,7 +41,7 @@ Project/
 │   ├── results/           runs.csv, rag_answers.csv
 │   ├── metrics/           precision.py (P@k, AP, F1), recall.py, mrr.py, ndcg.py
 │   └── evaluate_text.py, evaluate_image.py, evaluate_ranking.py, evaluate_rag.py
-├── notebooks/             step-by-step notebooks 00–07 (see below)
+├── notebooks/             step-by-step notebooks 00–08 (see below)
 ├── web/
 │   ├── backend/           main.py, api/ (routes/, dependencies.py), schemas/, services/
 │   └── frontend/src/      pages/, components/ (search, movie, chat, image-search), services/, hooks/, types/
@@ -179,16 +179,17 @@ Run from the Project folder with `.venv` active:
 |---|---|---|
 | `00_setup` | Install packages, check the data | Once per computer |
 | `01_preprocessing` | Raw CSV → `movies.csv` (genres filled) + `passages.csv` | No (files shared) |
-| `02_collecting_image` | Image URLs from Wikipedia article pages → `movies.jsonl` | No — slow (~1.7 s per movie) |
-| `03_text_bm25` | Preprocessing, inverted index, TF-IDF, BM25, field boost, aliases | Optional |
-| `04_text_semantic_HF` | MiniLM embeddings, hybrid search (RRF), cross-encoder re-ranker, `search()` | Optional |
-| `05_image_clip_HF` | CLIP photo search and posters by words | Optional |
-| `06_rag_llm_HF` | RAG answers with Qwen | Optional |
-| `07_evaluation` | P@10, R@10, F1@10, MAP, NDCG@10 for every method (also `evaluation/*.py`) | Optional |
+| `02_eda` | Charts of the data: years, origins, genres, plot length, words, posters | Optional |
+| `03_collecting_image` | Image URLs from Wikipedia article pages → `movies.jsonl` | No — slow (~1.7 s per movie) |
+| `04_text_bm25` | Preprocessing, inverted index, TF-IDF, BM25, field boost, aliases | Optional |
+| `05_text_semantic_HF` | MiniLM embeddings, hybrid search (RRF), cross-encoder re-ranker, `search()` | Optional |
+| `06_image_clip_HF` | CLIP photo search and posters by words | Optional |
+| `07_rag_llm_HF` | RAG answers with Qwen | Optional |
+| `08_evaluation` | P@10, R@10, F1@10, MAP, NDCG@10 for every method (also `evaluation/*.py`) | Optional |
 
 ## Data notes
 - **IDs:** movie = `movie_<row>` (0-based row in the raw CSV); passage = `movie_<row>_p<number>`. Do not change them — indexes and evaluation depend on them.
-- **Passages:** plots split into 120-word chunks with a 20-word overlap (132,525 passages).
+- **Passages:** plots split into 120-word chunks with a 20-word overlap (128,928 passages).
 - **Genres:** 6,546 movies had no usable genre; it was predicted from the plot (TF-IDF + logistic regression, top genre correct 62% of the time).
 - **Images:** only image **URLs** are stored, never image files. Collected newest movies first, following Wikipedia's robots.txt
   (article pages only, 1 request per second, team contact in the User-Agent — set `CONTACT` in `image_search/preprocessing/polite.py`).
@@ -204,21 +205,24 @@ Run from the Project folder with `.venv` active:
 
 Dataset: *Wikipedia Movie Plots* (Kaggle), plots from Wikipedia. Posters: Wikimedia.
 
-## Evaluation (40 text queries, 964 judged pairs, judge agreement 99.6%)
+## Evaluation (40 text + 10 photo queries, 1,060 labelled pairs)
 `python -m evaluation.evaluate_ranking` prints this table from `evaluation/results/runs.csv`.
 
 | Method | P@10 | R@10 | F1@10 | MAP | MRR | NDCG@10 |
 |---|---|---|---|---|---|---|
-| TF-IDF | 0.232 | 0.498 | 0.277 | 0.333 | 0.421 | 0.425 |
-| BM25 | 0.300 | 0.566 | 0.344 | 0.434 | 0.530 | 0.517 |
-| BM25 + aliases + field boost | 0.330 | 0.645 | 0.380 | 0.537 | 0.615 | 0.607 |
-| Embeddings (MiniLM) | 0.230 | 0.485 | 0.277 | 0.396 | 0.596 | 0.486 |
-| Hybrid (RRF) | 0.315 | 0.630 | 0.372 | 0.570 | 0.707 | 0.639 |
-| **Hybrid + re-ranker** | **0.350** | **0.654** | **0.403** | **0.623** | **0.740** | **0.675** |
+| TF-IDF | 0.227 | 0.499 | 0.272 | 0.330 | 0.423 | 0.423 |
+| BM25 | 0.300 | 0.592 | 0.348 | 0.441 | 0.535 | 0.528 |
+| BM25 + aliases + field boost | 0.325 | 0.665 | 0.379 | 0.543 | 0.622 | 0.614 |
+| Embeddings (MiniLM) | 0.220 | 0.497 | 0.268 | 0.398 | 0.596 | 0.487 |
+| Hybrid (RRF) | 0.305 | 0.645 | 0.365 | 0.570 | 0.707 | 0.640 |
+| **Hybrid + re-ranker** | **0.342** | **0.673** | **0.400** | **0.636** | **0.740** | **0.685** |
+| Photo search (CLIP), 10 photos | 0.070 | 0.700 | 0.127 | 0.583 | 0.583 | 0.613 |
+
+RAG: 25 questions, 64% of answers correct, 40% fully supported by the passages. How the labels were made: [docs/04](docs/04-evaluation.md).
 
 ## Not included on purpose
 - `data/images/`: posters are never saved (only URLs; see Data notes).
-- A vector database server: 132k vectors fit in memory and one NumPy dot product takes a few ms (`rag/vectorstore/vector_db.py`).
+- A vector database server: 129k vectors fit in memory and one NumPy dot product takes a few ms (`rag/vectorstore/vector_db.py`).
 - Separate frontend pages/router, `store/`, `public/`: the website is one page (`pages/HomePage.tsx`) with little shared state.
 - `docker-compose.yml`: the app runs with two commands (see Run the website).
 - `.env`: the code reads optional settings from environment variables only: `RAG_MODEL` (default `Qwen/Qwen2.5-1.5B-Instruct`),

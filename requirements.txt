@@ -17,6 +17,9 @@ torch
 pillow
 huggingface_hub
 
+# Charts (notebook 02)
+matplotlib
+
 # Website backend
 fastapi
 uvicorn[standard]

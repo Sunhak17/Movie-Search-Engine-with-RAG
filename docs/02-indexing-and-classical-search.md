@@ -1,6 +1,6 @@
 # 2. Indexing and classical search
 
-**Code:** [text_search/](../text_search/), [notebooks/03_text_bm25.ipynb](../notebooks/03_text_bm25.ipynb)
+**Code:** [text_search/](../text_search/), [notebooks/04_text_bm25.ipynb](../notebooks/04_text_bm25.ipynb)
 
 ## Preprocessing
 
@@ -12,7 +12,7 @@ The same steps run on passages (at index time) and on queries (at search time), 
 
 Example: `"A ship hits an iceberg and sinks"` → `['ship', 'hit', 'iceberg', 'sink']`
 
-Why stemming and not lemmatization: it is faster on 132k passages, needs no part-of-speech tags, and plot text is informal enough that the small errors do not matter.
+Why stemming and not lemmatization: it is faster on 129k passages, needs no part-of-speech tags, and plot text is informal enough that the small errors do not matter.
 
 ## Inverted index
 
@@ -28,9 +28,24 @@ Storing rows and counts as NumPy arrays lets TF-IDF and BM25 score all matching 
 
 ## Boolean queries (AND, OR, NOT)
 
-> **TODO:** not built yet. Plan: parse `AND` / `OR` / `NOT` and parentheses, look up each term's posting rows in the inverted index,
-> and combine them with set operations (intersection, union, difference against all rows). Return matches ranked by BM25.
-> Add it as method `boolean` in the API and the UI method selector.
+[boolean.py](../text_search/retrieval/boolean.py), method `boolean` in the API and the website's Ranking menu.
+
+1. **Parse** the query into a tree. Operators must be in capitals, because lowercase "and", "or", "not" are stop words.
+   `NOT` binds tightest, then `AND`, then `OR`; parentheses change the order. Two words with no operator between them mean `AND`.
+2. **Look up** each word in the inverted index, after the same preprocessing as the passages.
+3. **Combine** the lists of passages: `AND` = intersection, `OR` = union, `NOT` = all passages except these.
+4. **Rank** the matches with BM25 on the words that are not under a `NOT`. Boolean logic alone gives no order.
+
+| Query | Matching passages |
+|---|---|
+| `titanic AND iceberg NOT cameron` | 5 |
+| `(batman OR superman) AND joker` | 24 |
+| `shark NOT jaws` | 424 |
+
+Each takes a few milliseconds. A mistake such as `titanic AND` returns a clear error message.
+
+Limits: matching is per **passage**, not per movie, so `shark NOT jaws` can still return *Jaws 3-D* through a passage that
+does not contain "jaws". There is no phrase search, because the index does not store word positions.
 
 ## TF-IDF with cosine similarity
 
@@ -60,27 +75,48 @@ Results on our 40 test queries (details in [04-evaluation.md](04-evaluation.md))
 
 | Method | P@10 | MAP | NDCG@10 |
 |---|---|---|---|
-| TF-IDF (cosine) | 0.232 | 0.333 | 0.425 |
-| BM25 | 0.300 | 0.434 | 0.517 |
-| BM25 + aliases + field boost | 0.330 | 0.537 | 0.607 |
+| TF-IDF (cosine) | 0.227 | 0.330 | 0.423 |
+| BM25 | 0.300 | 0.441 | 0.528 |
+| BM25 + aliases + field boost | 0.325 | 0.543 | 0.614 |
 
 Main differences:
 
-- **Term frequency saturation.** In TF-IDF, a passage that repeats a word many times keeps gaining score. In BM25 the gain levels off (`k1`). Character queries show this best: `tony stark` NDCG 0.41 (TF-IDF) vs 0.98 (BM25).
-  > **TODO:** check the TF-IDF top 10 for `tony stark` in notebook 03 and write down what went wrong there (e.g. passages that repeat one of the two words).
-- **Length normalization.** Cosine divides by the passage vector's length. BM25 compares the passage length to the average (`b`). With 120-word passages the lengths are similar, so this matters less here than in full documents.
-- **Short single-word queries** (`titanic`, `frozen`): both methods rank any passage mentioning the word, so they do about the same. The field boost helps most here (title P@10 0.15 → 0.20).
+- **Rare words.** TF-IDF uses `log(N / df)` in both the query and the passage weight, so a rare word counts twice. BM25 uses it once.
+- **Repeated words.** Both dampen repetition, but TF-IDF's `1 + log tf` keeps growing slowly, while BM25 has a ceiling (`k1`).
+- **Length normalization.** Cosine divides by the length of the passage *vector*, so a passage full of rare names is pushed down.
+  BM25 only compares the number of words with the average (`b`).
+- **Single-word queries:** both methods rank by the same word, so they give similar results. The field boost helps most here.
 
-> **TODO:** add one side-by-side example (top 5 of each method for the same query) from notebook 03.
+### Example: `tony stark`
+
+| Rank | TF-IDF | BM25 |
+|---|---|---|
+| 1 | The Tall Men (1955) | **Iron Man (2008)** |
+| 2 | All the King's Men (1949) | **Iron Man 2 (2010)** |
+| 3 | All the King's Men (2006) | **Iron Man 3 (2013)** |
+| 4 | **Iron Man (2008)** | **Avengers: Age of Ultron (2015)** |
+| 5 | **Iron Man 2 (2010)** | **Spider-Man: Homecoming (2017)** |
+
+Bold = judged relevant. Both columns are without aliases or field boost.
+
+TF-IDF's first three results contain "stark" but never "tony": they are about other characters named Stark. Two things cause this:
+
+- "stark" is in 159 passages and "tony" in 1,401. Because TF-IDF counts rarity twice, "stark" outweighs "tony" by about 2.2 to 1
+  (1.5 to 1 in BM25), so matching both words earns little extra.
+- The best *The Tall Men* and *Iron Man* passages both contain "stark" 5 times, and *Iron Man* also has "tony" twice. But *Iron Man*'s passage
+  has a longer vector (48 against 36), so cosine puts it lower.
+
+### Example: `titanic`, where both fail
+
+The Porter stemmer turns "titanic" into "titan", so the index cannot tell the ship from a titan.
+TF-IDF ranks *I Kill Giants* first and BM25 ranks *Attack on Titan* first. Embeddings do not use the stemmer and avoid this.
 
 ## Web graph analysis (PageRank, HITS)
 
-The criterion says "if applicable". It does **not** apply to our data as collected:
+The criterion says "if applicable". We did not do this, because our data has no links between pages:
 
-- The Kaggle dataset has plot text only — no links between pages.
-- Our crawler stores only the poster URL from each article, not the article's links.
-- Every movie page is written for one film. Links between them (to actors, directors, studios) would mostly point to pages **outside** the dataset, so a graph over only our 34,886 pages would be very sparse.
+- The Kaggle dataset has only plot text and movie details.
+- Our crawler saved only the poster URL from each article, not the article's links.
 
-> **TODO (optional):** if we decide to do it: during the crawl, also save links from each movie page to other movie pages in
-> the dataset, build a directed graph (`networkx`), run PageRank and HITS, and check whether high-PageRank movies are the
-> well-known ones (sequels and remakes link to the original). Could be used as a small prior in ranking.
+Building the graph would mean crawling all 34,070 article pages again. At about 1.7 s per page with polite crawling, that is roughly 16 hours.
+We also rank plots by how well they match a query, and a page's popularity does not tell us that.

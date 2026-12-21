@@ -12,7 +12,6 @@ export const METHODS: MethodInfo[] = [
   { value: 'hybrid_rerank', label: 'Hybrid + re-ranker', description: 'Keywords + meaning, re-ranked by a model', group: 'Modern', badge: 'Best' },
   { value: 'hybrid', label: 'Hybrid', description: 'BM25 and embeddings combined (RRF)', group: 'Modern' },
   { value: 'embeddings', label: 'Embeddings', description: 'Finds plots by meaning, not exact words', group: 'Modern' },
-  { value: 'bm25_aliases', label: 'BM25 + aliases', description: 'BM25 + other names + title/cast boost', group: 'Classical' },
   { value: 'bm25', label: 'BM25', description: 'Classic keyword ranking', group: 'Classical' },
   { value: 'tfidf', label: 'TF-IDF', description: 'Keyword weights with cosine similarity', group: 'Classical' },
   { value: 'boolean', label: 'Boolean', description: 'Exact rules: AND, OR, NOT in capitals', group: 'Classical', badge: 'Exact' },

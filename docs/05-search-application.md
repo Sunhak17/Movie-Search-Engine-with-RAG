@@ -24,39 +24,43 @@ Full docs with "try it out": http://localhost:8000/docs
 
 | Endpoint | Input | Returns |
 |---|---|---|
-| `GET /search` | `q`, `k` (1–50) | top movies: rank, title, year, score, best passage, poster |
-| `POST /image` | photo file (+ optional text) | movies whose posters look similar |
+| `GET /search` | `q`, `k` (1–50), `method` | top movies: rank, title, year, score, best passage, poster, Wikipedia link |
+| `POST /image` | photo file (+ optional text and `method`) | movies whose posters look similar |
 | `GET /image-text` | `q` | posters that match a description (CLIP) |
-| `GET /ask` | question | RAG answer + source movies and passages |
+| `GET /ask` | `q` (the question) | RAG answer + source movies and passages, with Wikipedia links |
 | `GET /movie/{id}` | movie id | full plot |
 
 ## User interface
 
 One page ([HomePage.tsx](../web/frontend/src/pages/HomePage.tsx)):
 
-- Search bar: type words, add a photo, or press **Ask** for a RAG answer.
-- Result cards: poster, title, year, score, matched passage, "show full plot".
-- Answer box: the answer and the passages it used, with posters.
+- **Search tab:** type words, add a poster photo, or both. The **Ranking** menu chooses the method.
+- **Ask tab:** type a question and get a RAG answer. It always uses hybrid + re-ranker.
+- **Result cards:** poster, title, year, score, matched passage with the query words highlighted, "See more" for the full plot, and a **Wikipedia** link to the source.
+- **Answer box:** the answer, its source movies and the passages it used, each linked to Wikipedia.
 
-## Missing for the criteria
+### Ranking methods
 
-> **TODO — method selector:** `/search` always uses hybrid + re-ranker. Add a `method` parameter
-> (`tfidf`, `bm25`, `bm25_aliases`, `embeddings`, `hybrid`, `hybrid_rerank`, `boolean`) that calls
-> `SearchEngine.method_ranking`, and a dropdown in `SearchBar.tsx`, so the demo can compare methods live.
-
-> **TODO — source links:** return `wiki_page` in the search and ask responses and show it as a "Wikipedia" link
-> on `ResultCard.tsx` and in `AnswerBox.tsx`.
+| Menu | `method` | How it ranks |
+|---|---|---|
+| Hybrid + re-ranker (default) | `hybrid_rerank` | hybrid, then a cross-encoder re-ranks the top 50 |
+| Hybrid | `hybrid` | BM25 and embeddings combined with RRF |
+| Embeddings | `embeddings` | meaning (MiniLM) |
+| _(not in the menu, API only)_ | `bm25_aliases` | BM25 with other character names and a title/cast boost; the keyword half of hybrid |
+| BM25 | `bm25` | keywords |
+| TF-IDF | `tfidf` | keywords with cosine similarity |
+| Boolean | `boolean` | exact `AND` / `OR` / `NOT` matches, ordered by BM25 |
 
 ## Demo script (about 5 minutes)
 
-1. `titanic` — title search; show the poster and passage. Switch method TF-IDF → hybrid + re-ranker and compare.
+1. `titanic` — title search. Start with TF-IDF (it finds *I Kill Giants*, because "titanic" is stemmed to "titan"), then switch to hybrid + re-ranker. Open a Wikipedia link.
 2. `man stuck on mars grows potatoes` — scene search with no title words → *The Martian*.
-3. `tony stark` — alias expansion finds the Iron Man films.
+3. `tony stark` — compare TF-IDF and BM25, then try Boolean: `titanic AND iceberg NOT cameron`.
 4. Upload a photo of a poster → photo search.
-5. Ask *"What does Mark Watney do to survive on Mars?"* — answer with sources.
+5. Switch to the Ask tab: *"Who is Bruce Wayne?"* — answer with sources. Ask one question before the demo, because the first one loads the model (about 35 s).
 6. Ask *"How much money did Avatar make?"* — the system says it does not know (not in plots).
 7. Show one failure: `christopher nolan film` — and explain why (director not indexed).
 
 ## Tests
 
-`python -m pytest tests` (~2 s, tiny made-up data, no models): text search, ranking metrics and RRF, image similarity, RAG prompts.
+`python -m pytest tests` (~2 s, tiny made-up data, no models): text and Boolean search, duplicate removal, ranking metrics and RRF, image similarity, RAG prompts.

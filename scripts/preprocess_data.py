@@ -1,4 +1,5 @@
 """Raw Kaggle CSV -> movies.csv + passages.csv (same as notebook 01). Do not change IDs or chunking."""
+# Removed duplicates keep their gap in the ids (movie_<row> = row in the raw CSV), so ids never shift.
 import re
 import sys
 from pathlib import Path
@@ -55,6 +56,20 @@ def load_movies(raw_path=RAW_CSV):
         'plot': raw['Plot'].map(clean_text),
     })
 
+def drop_duplicate_movies(movies):
+    """One row per Wikipedia page -> (movies without duplicates, {removed movie_id: kept movie_id})."""
+    # The same film is often listed twice with different origins (e.g. American + British).
+    # Keep the first row, and give it all origins: "American, British".
+    key = movies['wiki_page'].fillna(movies['movie_id'])  # no page: never merged
+    kept_id = movies.groupby(key)['movie_id'].transform('first')
+    origins = movies.groupby(key)['origin'].transform(lambda o: ', '.join(dict.fromkeys(o.dropna().astype(str))))
+    removed = movies['movie_id'] != kept_id
+    mapping = dict(zip(movies.loc[removed, 'movie_id'], kept_id[removed]))
+    out = movies.loc[~removed].copy()
+    kept_origins = origins[~removed]
+    out['origin'] = kept_origins.mask(kept_origins == '')  # no origin at all stays empty (NaN)
+    return out.reset_index(drop=True), mapping
+
 def fill_genres(movies):
     """Add 'genre' (joined by |), predicting unknown ones; returns held-out top-genre accuracy."""
     from sklearn.feature_extraction.text import TfidfVectorizer
@@ -84,7 +99,9 @@ def fill_genres(movies):
     return movies.drop(columns=['genre_list', 'genre_original']), accuracy
 
 def main():
-    movies, _ = fill_genres(load_movies())
+    movies, removed = drop_duplicate_movies(load_movies())
+    print(f'Removed {len(removed)} duplicate movies (same Wikipedia page)')
+    movies, _ = fill_genres(movies)
     passages = make_passages(movies)
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     movies.to_csv(MOVIES_CSV, index=False)
